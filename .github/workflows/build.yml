@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  issues: write
+  actions: read
 
 jobs:
   build:
@@ -67,6 +69,22 @@ jobs:
                       print('CTX', ctx)
                   print('---')
           print('\n'.join(out[:50]))
+          # annotations are capped at 10 per step; post the whole javac excerpt to issue #1
+          keep = [(i, l) for i, l in enumerate(lines) if re.match(r'.*?[\w/.-]+\.java:\d+: (error|warning):', l)]
+          if keep:
+              excerpt = lines[max(0, keep[0][0] - 3):min(len(lines), keep[-1][0] + 8)]
+              body = '```\n' + '\n'.join(l[-400:] for l in excerpt) + '\n```'
+              open('issue-body.txt', 'w').write(body)
+              print('BUILD_ERRORS ' + str(len(keep)))
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
               f.write('```\n' + '\n'.join(lines[-200:]) + '\n```\n')
           EOF
+
+      - name: Publish compile log to tracker issue
+        if: failure()
+        run: |
+          if [ -f issue-body.txt ]; then
+            gh issue comment 1 --repo "$GITHUB_REPOSITORY" --body-file issue-body.txt
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

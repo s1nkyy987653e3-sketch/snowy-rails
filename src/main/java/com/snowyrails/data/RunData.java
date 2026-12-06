@@ -63,6 +63,8 @@ public class RunData extends SavedData {
     public boolean winCutscenePlayed = false;
     public int lastMaxDistanceX = 0;
     public int runSeedOffset = 0;
+    /** how many times this world was booted (first boot = 0), drives the run offset. */
+    public int sessions = 0;
     public int deaths = 0;
     public int[] stationPlan = new int[0];
     public int nextStationIndex = 0;
@@ -128,6 +130,7 @@ public class RunData extends SavedData {
         d.nextStationX = tag.getInt("nextStationX");
         d.worldSeed = tag.getLong("worldSeed");
         d.initialized = tag.getBoolean("initialized");
+        d.sessions = tag.getInt("sessions");
         d.stationFlags = tag.getLong("stationFlags");
         d.stationRaided = tag.getLong("stationRaided");
         return d;
@@ -173,6 +176,7 @@ public class RunData extends SavedData {
         tag.putInt("nextStationX", nextStationX);
         tag.putLong("worldSeed", worldSeed);
         tag.putBoolean("initialized", initialized);
+        tag.putInt("sessions", sessions);
         tag.putLong("stationFlags", stationFlags);
         tag.putLong("stationRaided", stationRaided);
         return tag;

@@ -49,6 +49,11 @@ public final class TrainManager {
         if (!d.trainPlacedInWorld) return;
         d.tickCounter++;
 
+        // ---- "distance travelled" for loot / raiders / gating is bookkept right here,
+        // so it is current even if the once-per-second server task has not run yet
+        int mile = (int) Math.floor(d.exactTrainX);
+        if (mile > d.lastMaxDistanceX) d.lastMaxDistanceX = mile;
+
         double max = SRConfig.maxSpeed();
         double accel = SRConfig.accel();
 

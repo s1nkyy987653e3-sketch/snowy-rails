@@ -29,9 +29,37 @@ public final class SRConfig {
 
     // ------------------------------------------------------------------ helpers
 
-    private static int i(ForgeConfigSpec.IntValue v) { return v.get(); }
-    private static double d(ForgeConfigSpec.DoubleValue v) { return v.get(); }
-    private static boolean b(ForgeConfigSpec.BooleanValue v) { return v.get(); }
+    /**
+     * ForgeConfigSpec values throw "Cannot get config value before config is loaded" until the
+     * config screen is processed. Registry-time code (entity attributes, item properties) runs
+     * exactly then, so every read falls back to the spec's default instead of exploding.
+     */
+    private static boolean resolves(ForgeConfigSpec.ConfigValue<?> v) {
+        if (v == null) return false;
+        try {
+            return v.get() != null;
+        } catch (IllegalStateException notLoadedYet) {
+            return false;
+        }
+    }
+
+    private static int i(ForgeConfigSpec.IntValue v) {
+        if (resolves(v)) return v.get();
+        Object def = v == null ? null : v.getDefault();
+        return def instanceof Integer n ? n : 0;
+    }
+
+    private static double d(ForgeConfigSpec.DoubleValue v) {
+        if (resolves(v)) return v.get();
+        Object def = v == null ? null : v.getDefault();
+        return def instanceof Number n ? n.doubleValue() : 0.0D;
+    }
+
+    private static boolean b(ForgeConfigSpec.BooleanValue v) {
+        if (resolves(v)) return v.get();
+        Object def = v == null ? null : v.getDefault();
+        return def instanceof Boolean n ? n : false;
+    }
 
     public static final class Server {
         // ---- section: train

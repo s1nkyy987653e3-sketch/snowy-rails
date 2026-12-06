@@ -190,12 +190,10 @@ public class YetiEntity extends Monster {
 
     /** removes the boss bar on every client (called when the arena resets) */
     public void hideBar() {
+        // ServerBossEvent broadcasts the remove packet itself on removeAllPlayers(),
+        // createRemovePacket() takes the *boss event* UUID, not the entity id
         this.bossEvent.removeAllPlayers();
-        for (ServerPlayer sp : level().getServer().getPlayerList().getPlayers()) {
-            if (sp.distanceToSqr(this) < 300.0D * 300.0D) {
-                sp.connection.send(net.minecraft.network.protocol.game.ClientboundBossEventPacket.createRemovePacket(getId()));
-            }
-        }
+        this.bossEvent.setVisible(false);
     }
 
     @Nullable

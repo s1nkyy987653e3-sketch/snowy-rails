@@ -1,5 +1,6 @@
 package com.snowyrails.train;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -103,19 +104,14 @@ public final class TrainSnapshot {
         TrainSnapshot s = new TrainSnapshot(tag.getInt("length"), tag.getInt("floorY"));
         ListTag list = tag.getList("blocks", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag c = list.get(i);
-            BlockState state = c.contains("state") ? NbtUtils.readBlockState(registryAccess(), c.getCompound("state")) : null;
+            CompoundTag c = list.getCompound(i);          // ListTag#getCompound, not #get
+            BlockState state = c.contains("state", Tag.TAG_COMPOUND)
+                    ? NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), c.getCompound("state")) : null;
             // entries that were captured from a block entity keep their tag (even an empty one)
             CompoundTag be = c.contains("be") ? c.getCompound("be") : null;
             s.entries.add(new Entry(c.getInt("x"), c.getInt("y"), c.getInt("z"), state, be));
         }
         return s;
-    }
-
-    private static net.minecraft.core.RegistryAccess registryAccess() {
-        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server != null) return server.registryAccess();
-        return net.minecraft.core.RegistryAccess.EMPTY;
     }
 
     // ------------------------------------------------------------------ helpers

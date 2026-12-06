@@ -13,10 +13,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -63,14 +59,8 @@ public class BlackCatEntity extends Mob {
         this.entityData.define(DATA_SLEEPING, false);
     }
 
-    @Override
-    protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.PanicGoal(this, 1.4D));
-        this.goalSelector.addGoal(2, new RandomStrollGoal(this, 0.55D));
-        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
-        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-    }
+    // The cat is a plain Mob (no PathfinderMob goal selector): it teleports back to the sofa
+    // and otherwise only sits / sleeps / walks within a few blocks of the train.
 
     public boolean isSitting() { return this.entityData.get(DATA_SITTING); }
     public void setSitting(boolean b) { this.entityData.set(DATA_SITTING, b); }
@@ -93,9 +83,12 @@ public class BlackCatEntity extends Mob {
                 if (Math.abs(dx) + Math.abs(dz) < 6.0D) {
                     setSitting(true);
                     setSleeping(true);
-                    getNavigation().stop();
                 } else {
-                    getNavigation().moveTo(d.sofaX(), SRConfig.trainBaseY() + 1, d.trainZ(), 0.9D);
+                    // a plain Mob has no pathfinding: it hops back towards the sofa
+                    double step = 0.55D;
+                    moveTo(getX() + Math.signum(dx) * step, SRConfig.trainBaseY() + 1.0D,
+                            getZ() + Math.signum(dz) * step, getYRot(), getXRot());
+                    setSitting(false);
                 }
             }
         }

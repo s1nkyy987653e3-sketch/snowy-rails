@@ -127,6 +127,7 @@ public class TrainContraptionEntity extends Entity {
         this.entityData.set(DATA_VELOCITY, velocity);
         this.setPos(x, this.getY(), this.getZ());
         this.xo = x;
+        syncBoundingBox();
     }
 
     /** Client side: the exact position that came over the wire. */
@@ -143,6 +144,7 @@ public class TrainContraptionEntity extends Entity {
         this.prevRenderX = this.renderX;
         this.renderX = next;
         moveTo(next, this.getY(), this.getZ());
+        syncBoundingBox();
     }
 
     // ------------------------------------------------------------------ entity
@@ -262,14 +264,22 @@ public class TrainContraptionEntity extends Entity {
         return trainBox();
     }
 
+    /**
+     * Entity#getBoundingBox() is final: the hitbox comes from the builder size (58 x 5).
+     * The entity keeps itself in sync by calling setBoundingBox() from applyServerState /
+     * applyClientState, so picking and culling both use the real train extent.
+     */
+    private void syncBoundingBox() {
+        if (!level().isClientSide()) {
+            setBoundingBox(trainBox());
+        } else {
+            setBoundingBox(trainBox());
+        }
+    }
+
     private AABB trainBox() {
         double x = getRenderX(1.0F);
         return new AABB(x - 0.5D, getY(), getZ() - 1.6D, x + getLength() + 0.5D, getY() + 5.0D, getZ() + 1.6D);
-    }
-
-    @Override
-    public AABB getBoundingBox() {
-        return trainBox();
     }
 
     @Override
@@ -317,22 +327,12 @@ public class TrainContraptionEntity extends Entity {
         return false;
     }
 
-    @Override
-    public boolean shouldRenderName() {
-        return false;
-    }
-
     public UUID getUUIDForSave() {
         return getUUID();
     }
 
     public boolean canRide(Entity e) {
         return e instanceof Player || e instanceof com.snowyrails.entity.BlackCatEntity;
-    }
-
-    @Override
-    public Vec3 getPassengerRidingPosition(Entity passenger) {
-        return position().add(0, 1.25D, 0);
     }
 
     @Override
@@ -348,11 +348,6 @@ public class TrainContraptionEntity extends Entity {
     @Override
     public boolean isCurrentlyGlowing() {
         return false;
-    }
-
-    @Override
-    public List<Entity> getPassengers() {
-        return super.getPassengers();
     }
 
     @Override

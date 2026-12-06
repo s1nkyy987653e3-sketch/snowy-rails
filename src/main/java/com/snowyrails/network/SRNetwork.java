@@ -45,6 +45,8 @@ public final class SRNetwork {
                 TrainInteractPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(id++, ShootPacket.class, ShootPacket::encode, ShootPacket::decode,
                 ShootPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id++, SubtitlePacket.class, SubtitlePacket::encode, SubtitlePacket::decode,
+                SubtitlePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, CutsceneDonePacket.class, CutsceneDonePacket::encode, CutsceneDonePacket::decode,
                 CutsceneDonePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }

@@ -82,18 +82,17 @@ public final class CutsceneManager {
         d.setDirty();
         int lineIndex = Math.floorMod(d.runSeedOffset + d.deaths - 1, DEATH_LINES.length);
         StartCutscenePacket p = new StartCutscenePacket(ID_DEATH, d.exactTrainX);
-        for (ServerPlayer sp : level.players()) {
+        // the whole level goes dark for everyone (not only the overworld players):
+        // the snowstorm hides the sun and the lamps of the train die with the engine
+        level.setWeatherParameters(0, 6000, true, true);
+        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
             SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), p);
+            sp.playNotifySound(com.snowyrails.registry.SRSounds.CUTSCENE_DEATH.get(), SoundSource.MASTER, 1.0F, 1.0F);
             sp.sendSystemMessage(Component.translatable(DEATH_LINES[lineIndex]));
         }
-        sp_playSound(level);
-        level.getServer().getPlayerList().broadcastSystemMessage(
-                Component.translatable(DEATH_LINES[lineIndex]), false);
-    }
-
-    private static void sp_playSound(ServerLevel level) {
-        for (ServerPlayer sp : level.players()) {
-            sp.playNotifySound(com.snowyrails.registry.SRSounds.CUTSCENE_DEATH.get(), SoundSource.MASTER, 1.0F, 1.0F);
+        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+            com.snowyrails.network.SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                    new com.snowyrails.network.SubtitlePacket(DEATH_LINES[lineIndex], 60));
         }
     }
 
@@ -106,7 +105,13 @@ public final class CutsceneManager {
             SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), p);
             sp.playNotifySound(com.snowyrails.registry.SRSounds.CUTSCENE_WIN.get(), SoundSource.MASTER, 1.0F, 1.0F);
         }
-        // move the survivors with AURORA to the depot entrance (scripted, into the hall)
+        // the survivors carry AURORA inside the depot: the narration is a subtitle, and the
+        // weather clears for the first time in the whole run
+        level.setWeatherParameters(6000, 0, false, false);
+        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+            com.snowyrails.network.SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                    new com.snowyrails.network.SubtitlePacket(WIN_LINE, 80));
+        }
         level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable(WIN_LINE), false);
     }
 

@@ -24,12 +24,14 @@ public final class DepotBuilder {
         return StationSector.count() > last ? StationSector.stationX(last) : (int) d.exactTrainX + 800;
     }
 
+    /** Persisted so the depot is never rebuilt twice on the same spot after a reload. */
     public static void ensureBuilt(ServerLevel level, RunData d) {
+        if (d.depotBuilt) return;
         int x = depotX(d);
         int y = SRConfig.plainY() + 2;
-        BlockPos probe = new BlockPos(x, y + 2, SRConfig.trainZ());
-        if (!level.getBlockState(probe).isAir()) return;      // already built
         build(level, d, x, y);
+        d.depotBuilt = true;
+        d.setDirty();
     }
 
     private static void build(ServerLevel level, RunData d, int cx, int y) {

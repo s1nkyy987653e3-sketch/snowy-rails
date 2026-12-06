@@ -36,6 +36,7 @@ public final class ResetManager {
         d.yetiDead = false;
         d.yetiSpawned = false;
         d.depotReached = false;
+        d.depotBuilt = false;          // the new run builds its own depot
         d.runLost = false;
         d.cutscenePlaying = false;
         d.hiddenDeathTicks = 0;
@@ -105,6 +106,7 @@ public final class ResetManager {
         d.yetiDead = false;
         d.yetiSpawned = false;
         d.depotReached = false;
+        d.depotBuilt = false;          // the new run builds its own depot
         d.runLost = false;
         d.cutscenePlaying = false;
         d.engineRunning = false;

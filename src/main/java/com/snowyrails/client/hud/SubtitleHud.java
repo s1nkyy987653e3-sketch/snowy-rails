@@ -12,9 +12,13 @@ public class SubtitleHud {
     public static final SubtitleHud INSTANCE = new SubtitleHud();
 
     public static void show(String key, String sub) {
-        titleKey = key;
-        subKey = sub;
-        ticks = 160;
+        show(key, sub, 160);
+    }
+
+    public static void show(String key, String sub, int durationTicks) {
+        titleKey = key == null ? "" : key;
+        subKey = sub == null ? "" : sub;
+        ticks = Math.max(20, durationTicks);
     }
 
     public static void tick() {
@@ -27,11 +31,13 @@ public class SubtitleHud {
         int y = height - 46;
         if (ticks > 0 && !titleKey.isEmpty()) {
             Component t = Component.translatable(titleKey);
-            Component s = Component.translatable(subKey);
             int tw = mc.font.width(t);
-            int sw = mc.font.width(s);
             gfx.drawString(mc.font, t, (width - tw) / 2, y - 12, 0xE8E2D0, true);
-            gfx.drawString(mc.font, s, (width - sw) / 2, y, 0xC8A96B, true);
+            if (!subKey.isEmpty()) {
+                Component s = Component.translatable(subKey);
+                int sw = mc.font.width(s);
+                gfx.drawString(mc.font, s, (width - sw) / 2, y, 0xC8A96B, true);
+            }
         }
         if (com.snowyrails.cutscene.ClientCutsceneState.active()) {
             String line = com.snowyrails.cutscene.ClientCutsceneState.id == 0

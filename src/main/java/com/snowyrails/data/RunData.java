@@ -58,6 +58,7 @@ public class RunData extends SavedData {
     public boolean yetiDead = false;
     public boolean yetiSpawned = false;
     public boolean depotReached = false;
+    public boolean depotBuilt = false;
     public boolean runLost = false;
     public boolean cutscenePlaying = false;
     public boolean winCutscenePlayed = false;
@@ -130,6 +131,7 @@ public class RunData extends SavedData {
         d.nextStationX = tag.getInt("nextStationX");
         d.worldSeed = tag.getLong("worldSeed");
         d.initialized = tag.getBoolean("initialized");
+        d.depotBuilt = tag.getBoolean("depotBuilt");
         d.sessions = tag.getInt("sessions");
         d.stationFlags = tag.getLong("stationFlags");
         d.stationRaided = tag.getLong("stationRaided");
@@ -176,6 +178,7 @@ public class RunData extends SavedData {
         tag.putInt("nextStationX", nextStationX);
         tag.putLong("worldSeed", worldSeed);
         tag.putBoolean("initialized", initialized);
+        tag.putBoolean("depotBuilt", depotBuilt);
         tag.putInt("sessions", sessions);
         tag.putLong("stationFlags", stationFlags);
         tag.putLong("stationRaided", stationRaided);

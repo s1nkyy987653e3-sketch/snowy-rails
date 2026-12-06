@@ -62,7 +62,7 @@ public final class StructurePopulator {
         if (planLevel >= 3 && tier < 3) levelEff = 2;
         if (planLevel >= 2 && tier < 2) levelEff = 1;
 
-        long seed = StationSector.sectorSeed(d.worldSeed != 0 ? d.worldSeed : level.getSeed(), index, d.runSeedOffset);
+        long seed = StationPlan.sectorSeed(d.worldSeed != 0 ? d.worldSeed : level.getSeed(), index, d.runSeedOffset);
         RandomSource rnd = RandomSource.create(seed);
 
         // station wide marker: a warm campfire on the platform

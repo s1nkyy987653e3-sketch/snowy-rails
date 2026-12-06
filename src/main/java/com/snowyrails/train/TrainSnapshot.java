@@ -22,7 +22,7 @@ import java.util.List;
  * and used by the renderer, the collision boxes and the virtual panel raytrace.
  */
 public final class TrainSnapshot {
-    /** A single block of the train, coordinates are local: x = 0..length-1, y = 0..4, z = -2..2. */
+    /** A single block of the train, coordinates are local: x = 0..length-1, y = 0..4, z = -1..1. */
     public static final class Entry {
         public final int x, y, z;
         @Nullable public final BlockState state;
@@ -31,13 +31,19 @@ public final class TrainSnapshot {
         public final boolean interactive;
         public final BlockState renderState;
 
+        /** 4-arg form kept for callers that do not care about the interactive flag. */
+        public Entry(int x, int y, int z, @Nullable BlockState state) {
+            this(x, y, z, state, (CompoundTag) null);
+        }
+
         public Entry(int x, int y, int z, @Nullable BlockState state, @Nullable CompoundTag beTag) {
             this.x = x;
             this.y = y;
             this.z = z;
             this.state = state;
             this.beTag = beTag == null ? new CompoundTag() : beTag;
-            this.interactive = beTag != null && !beTag.isEmpty();
+            this.interactive = beTag != null && !beTag.isEmpty()
+                    && InteractiveBlocks.isInteractive(state == null ? Blocks.AIR : state.getBlock());
             this.renderState = computeRender(state);
         }
 

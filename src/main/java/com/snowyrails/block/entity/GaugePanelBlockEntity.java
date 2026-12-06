@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 3D dials, never through a HUD.
  *
  * The renderer entry point used by both the block entity renderer and the train contraption
- * renderer is {@code GaugePanelRenderer.renderDials(...)} so the same dials work while the
+ * renderer is {@code com.snowyrails.client.render.GaugePanelRenderer#renderDials(...)} so the same dials work while the
  * train is a single entity.
  */
 public class GaugePanelBlockEntity extends BlockEntity {

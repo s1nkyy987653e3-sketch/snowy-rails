@@ -33,7 +33,7 @@ public class SnowyRails {
         SRParticles.PARTICLES.register(bus);
         SRFeatures.CHUNK_GENERATORS.register(bus);
         SRCreativeTabs.TABS.register(bus);
-        SREffects.EFFECTS.register(bus);
+        SRRegistry.EFFECTS.register(bus);
 
         bus.addListener(SnowyRails::commonSetup);
         bus.addListener(SRNetwork::register);
@@ -41,6 +41,7 @@ public class SnowyRails {
         bus.addListener(SRClient::registerRenderers);
         bus.addListener(SRClient::registerLayers);
         bus.addListener(SRClient::registerOverlays);
+        bus.addListener(com.snowyrails.client.SRParticlesClient::register);
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SRConfig.SERVER_SPEC, "snowyrails-server.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SRConfig.CLIENT_SPEC, "snowyrails-client.toml");

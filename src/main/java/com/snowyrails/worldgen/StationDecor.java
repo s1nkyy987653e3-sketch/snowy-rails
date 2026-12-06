@@ -2,7 +2,7 @@ package com.snowyrails.worldgen;
 
 import com.snowyrails.config.SRConfig;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkPos;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -4,6 +4,7 @@ import com.snowyrails.config.SRConfig;
 import com.snowyrails.data.RunData;
 import com.snowyrails.registry.SRItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;

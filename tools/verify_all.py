@@ -51,6 +51,27 @@ for k in sorted(used):
     if k.startswith('snowyrails.') and k not in ru:
         problems.append(f'LANG ru_ru missing: {k}')
 
+# ---- 3b) assets <-> registry parity
+reg_blocks = set(re.findall(r'BLOCKS\.register\("(\w+)"', open('src/main/java/com/snowyrails/registry/SRBlocks.java').read()))
+reg_items = set(re.findall(r'ITEMS\.register\("(\w+)"', open('src/main/java/com/snowyrails/registry/SRItems.java').read()))
+base = 'src/main/resources/assets/snowyrails'
+states = {os.path.basename(f)[:-5] for f in glob.glob(base + '/blockstates/*.json')}
+block_models = {os.path.basename(f)[:-5] for f in glob.glob(base + '/models/block/*.json')}
+item_models = {os.path.basename(f)[:-5] for f in glob.glob(base + '/models/item/*.json')}
+for b in sorted(reg_blocks - states):
+    problems.append(f'BLOCKSTATE missing: {b}')
+for b in sorted(reg_blocks - block_models):
+    problems.append(f'BLOCK MODEL missing: {b}')
+for i in sorted((reg_items | reg_blocks) - item_models):
+    problems.append(f'ITEM MODEL missing: {i}')
+for f in glob.glob(base + '/blockstates/*.json'):
+    d = json.load(open(f))
+    for v in d.get('variants', {}).values():
+        for m in (v if isinstance(v, list) else [v]):
+            name = m['model'].split('/')[-1]
+            if name not in block_models:
+                problems.append(f'BLOCKSTATE {f} -> unknown model {name}')
+
 # ---- 4) java gate scripts
 for script in ('tools/parse_java.py', 'tools/check_static_calls.py'):
     r = subprocess.run([sys.executable, script], capture_output=True, text=True)

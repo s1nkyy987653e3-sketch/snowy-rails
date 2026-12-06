@@ -49,7 +49,9 @@ public abstract class GunItem extends Item {
             player.playSound(shotSound(), 1.0F, isRifle() ? 0.75F : 1.1F);
             return InteractionResultHolder.consume(stack);
         }
-        return InteractionResultHolder.consume(stack);
+        // the server itself never fires from Item#use: the shot only comes through ShootPacket,
+        // so a malicious client cannot skip the cooldown or the ammo check
+        return InteractionResultHolder.pass(stack);
     }
 
     @Override

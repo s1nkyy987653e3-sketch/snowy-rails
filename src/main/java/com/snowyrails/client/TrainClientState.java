@@ -82,7 +82,7 @@ public final class TrainClientState {
         net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(
                 exactX - 32.0D, level.getMinBuildHeight(), -32.0D,
                 exactX + 96.0D, level.getMaxBuildHeight(), 32.0D);
-        for (net.minecraft.world.entity.Entity e : level.getEntities(null, box, e -> true)) {
+        for (net.minecraft.world.entity.Entity e : level.getEntities((net.minecraft.world.entity.Entity) null, box, e -> true)) {
             if (e instanceof com.snowyrails.train.TrainContraptionEntity t) return t;
         }
         return null;

@@ -25,22 +25,23 @@ public class SnowyRails {
 
     public SnowyRails() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        SRBlocks.BLOCKS.register(bus);
-        SRItems.ITEMS.register(bus);
-        SREntities.ENTITIES.register(bus);
-        SRBlockEntities.BLOCK_ENTITIES.register(bus);
-        SRSounds.SOUNDS.register(bus);
-        SRParticles.PARTICLES.register(bus);
-        SRFeatures.CHUNK_GENERATORS.register(bus);
-        SRCreativeTabs.TABS.register(bus);
+        // every DeferredRegister lives in SRRegistry, the per-content classes only fill it
+        SRRegistry.BLOCKS.register(bus);
+        SRRegistry.ITEMS.register(bus);
+        SRRegistry.ENTITIES.register(bus);
+        SRRegistry.BLOCK_ENTITIES.register(bus);
+        SRRegistry.SOUNDS.register(bus);
+        SRRegistry.PARTICLES.register(bus);
+        SRRegistry.TABS.register(bus);
         SRRegistry.EFFECTS.register(bus);
+        com.snowyrails.worldgen.SRFeatures.CHUNK_GENERATORS.register(bus);
 
         bus.addListener(SnowyRails::commonSetup);
-        bus.addListener(SRNetwork::register);
-        bus.addListener(SRClient::clientSetup);
-        bus.addListener(SRClient::registerRenderers);
-        bus.addListener(SRClient::registerLayers);
-        bus.addListener(SRClient::registerOverlays);
+        bus.addListener(com.snowyrails.network.SRNetwork::register);
+        bus.addListener(com.snowyrails.client.SRClient::clientSetup);
+        bus.addListener(com.snowyrails.client.SRClient::registerRenderers);
+        bus.addListener(com.snowyrails.client.SRClient::registerLayers);
+        bus.addListener(com.snowyrails.client.SRClient::registerOverlays);
         bus.addListener(com.snowyrails.client.SRParticlesClient::register);
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SRConfig.SERVER_SPEC, "snowyrails-server.toml");
@@ -54,7 +55,7 @@ public class SnowyRails {
 
     private static void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            SRNetwork.init();
+            com.snowyrails.network.SRNetwork.init();
             com.snowyrails.worldgen.SRWorldgen.init();
         });
         LOG.info("Snowy Rails: warming up the boiler.");

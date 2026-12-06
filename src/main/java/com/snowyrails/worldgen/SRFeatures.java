@@ -12,10 +12,17 @@ import net.minecraftforge.registries.RegistryObject;
  */
 public final class SRFeatures {
     public static final DeferredRegister<Codec<? extends ChunkGenerator>> CHUNK_GENERATORS =
-            DeferredRegister.create(Registries.CHUNK_GENERATOR, "snowyrails");
+            com.snowyrails.registry.SRRegistry.CHUNK_GENERATORS;
+
+    /** The biome source codec has its own registry - the world preset needs both entries. */
+    public static final DeferredRegister<Codec<? extends net.minecraft.world.level.biome.BiomeSource>> BIOME_SOURCES =
+            com.snowyrails.registry.SRRegistry.BIOME_SOURCES;
 
     public static final RegistryObject<Codec<? extends ChunkGenerator>> SNOWY_PASSAGE =
             CHUNK_GENERATORS.register("snowy_passage", () -> SnowyPassageGenerator.CODEC);
+
+    public static final RegistryObject<Codec<? extends net.minecraft.world.level.biome.BiomeSource>> SNOWY_PASSAGE_BIOME =
+            BIOME_SOURCES.register("snowy_passage", () -> SnowyPassageBiomeSource.CODEC);
 
     private SRFeatures() {}
 
@@ -25,5 +32,6 @@ public final class SRFeatures {
     public static void init() {
         // touch the class so the deferred register is populated before the bus event fires
         SNOWY_PASSAGE.getId();
+        SNOWY_PASSAGE_BIOME.getId();
     }
 }

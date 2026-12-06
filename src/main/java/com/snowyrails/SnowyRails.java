@@ -46,7 +46,8 @@ public class SnowyRails {
         SRRegistry.PARTICLES.register(bus);
         SRRegistry.TABS.register(bus);
         SRRegistry.EFFECTS.register(bus);
-        com.snowyrails.worldgen.SRFeatures.CHUNK_GENERATORS.register(bus);
+        SRRegistry.CHUNK_GENERATORS.register(bus);
+        SRRegistry.BIOME_SOURCES.register(bus);
 
         bus.addListener(SnowyRails::commonSetup);
         bus.addListener(SnowyRails::entityAttributes);

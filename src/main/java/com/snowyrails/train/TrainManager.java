@@ -149,10 +149,10 @@ public final class TrainManager {
                     CompoundTag beTag = null;
                     if (be != null) {
                         beTag = be.saveWithFullMetadata();
+                        // keep "id": BlockEntity#load needs it to rebuild the ticker / valid state
                         beTag.remove("x");
                         beTag.remove("y");
                         beTag.remove("z");
-                        beTag.remove("id");
                     } else if (st.getBlock() == SRBlocks.GAUGE_PANEL.get() || st.getBlock() == SRBlocks.LEVERS.get()
                             || st.getBlock() == SRBlocks.SOFA.get() || st.getBlock() == SRBlocks.KITCHEN.get()
                             || st.getBlock() == SRBlocks.BED_BLOCK.get()) {
@@ -285,6 +285,8 @@ public final class TrainManager {
                 BlockEntity be = level.getBlockEntity(p);
                 if (be != null) {
                     CompoundTag tag = cell.getCompound("be").copy();
+                    tag.putString("id", net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE
+                            .getKey(be.getType()).toString());
                     tag.putInt("x", p.getX());
                     tag.putInt("y", p.getY());
                     tag.putInt("z", p.getZ());

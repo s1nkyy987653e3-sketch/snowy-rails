@@ -204,11 +204,13 @@ public class TrainContraptionEntity extends Entity {
         if (Math.abs(dx) < 1.0E-7D) return;
         for (Entity e : getPassengers()) {
             e.setPos(e.getX() + dx, e.getY(), e.getZ());
-            e.xo = e.getX() - dx;
-            e.xOld = e.xo;
-            if (e instanceof LivingEntity le) {
-                le.yBodyRot += 0.0F;
+            // NEVER rewrite player.xo: the camera lerps with it and would stutter.
+            // Vanilla's own rider handling interpolates a seated player just fine.
+            if (!(e instanceof net.minecraft.world.entity.player.Player)) {
+                e.xo = e.getX() - dx;
+                e.xOld = e.xo;
             }
+            e.resetFallDistance();
         }
     }
 

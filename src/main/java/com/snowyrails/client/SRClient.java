@@ -47,10 +47,10 @@ public final class SRClient {
     public static void registerOverlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) {
         event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
                 "cold_hud", (gui, gfx, partialTick, width, height) ->
-                        ColdHud.INSTANCE.render(gfx, width, height, partialTick));
+                        ColdHud.INSTANCE.render(gui, gfx, partialTick, width, height));
         event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
                 "frost_vignette", (gui, gfx, partialTick, width, height) ->
-                        FrostOverlay.INSTANCE.render(gfx, width, height, partialTick));
+                        FrostOverlay.INSTANCE.render(gui, gfx, partialTick, width, height));
         event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
                 "subtitles", (gui, gfx, partialTick, width, height) ->
                         SubtitleHud.INSTANCE.render(gfx, width, height, partialTick));

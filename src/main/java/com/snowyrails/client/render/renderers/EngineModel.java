@@ -23,7 +23,7 @@ public class EngineModel extends BlockModelRenderer {
         ModelParts.box(pose, vc, COPPER(), 11.0F, 3.0F, 14.0F, 2.4F, 7.0F, 0.5F, light, ModelParts.overlay(), 0.42F, 0.22F, 0.12F, 0.8F);
         // firebox grate (glows when running)
         ModelParts.box(pose, vc, BRASS(), 4.0F, 2.0F, 14.2F, 8.0F, 6.0F, 0.8F, light, ModelParts.overlay(), 0.55F, 0.38F, 0.12F, 1.0F);
-        ModelParts.box(pose, vc, running ? GOLD : BLACK(), 4.6F, 2.6F, 14.8F, 6.8F, 4.8F, 0.5F,
+        ModelParts.box(pose, vc, running ? GOLD() : BLACK(), 4.6F, 2.6F, 14.8F, 6.8F, 4.8F, 0.5F,
                 running ? ModelParts.glow(light) : light, ModelParts.overlay(),
                 running ? 1.0F : 0.12F, running ? 0.55F : 0.11F, running ? 0.14F : 0.10F, 1.0F);
         // grate bars

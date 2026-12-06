@@ -31,16 +31,16 @@ public class ColdHud implements IGuiOverlay {
         int y = height - 30 - barH;
 
         RenderSystem.enableBlend();
-        // blit(sheet, x, y, u, v, w, h, texWidth, texHeight): the glass body at u=0
-        gfx.blit(TEX, x, y, 0, 0, 12, barH, 64.0F, 64.0F);
+        // blit(sheet, x, y, u, v, w, h, textureWidth, textureHeight): the glass body at u=0
+        gfx.blit(TEX, x, y, 0, 0, 12, barH, 64, 64);
 
         int fill = Math.round(barH * Math.max(0.0F, Math.min(1.0F, warmth)));
         int color = warmth > 0.5F ? 0xFF9FD8FF : (warmth > 0.2F ? 0xFF7DA0B8 : 0xFF3D6E8A);
         gfx.fill(x + 3, y + 2 + (barH - 4 - fill), x + 9, y + 2 + (barH - 4), color);
         // frost sheen on the glass (the overlay half of the sheet, u=12)
-        gfx.blit(TEX, x, y, 12, 0, 12, barH, 64.0F, 64.0F);
+        gfx.blit(TEX, x, y, 12, 0, 12, barH, 64, 64);
         // snowflake badge at the bottom of the tube
-        gfx.blit(TEX, x - 4, y + barH - 14, 24, 0, 20, 20, 64.0F, 64.0F);
+        gfx.blit(TEX, x - 4, y + barH - 14, 24, 0, 20, 20, 64, 64);
 
         if (ColdClientState.freezing) {
             gfx.drawString(mc.font, net.minecraft.network.chat.Component.translatable("snowyrails.hud.cold"),

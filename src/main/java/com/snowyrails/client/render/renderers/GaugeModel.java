@@ -31,7 +31,7 @@ public class GaugeModel extends BlockModelRenderer {
         ModelParts.ring(pose, vc, BRASS(), 8.0F, 8.0F, 14.4F, 6.4F, 1.1F, light, 0.86F, 0.66F, 0.26F, 1.0F);
         // dial glass / face
         float faceGlow = coal ? 1.0F : 0.85F;
-        ModelParts.box(pose, vc, coal ? GOLD : WHITE(), 2.6F, 2.6F, 14.55F, 10.8F, 10.8F, 0.35F,
+        ModelParts.box(pose, vc, coal ? GOLD() : WHITE(), 2.6F, 2.6F, 14.55F, 10.8F, 10.8F, 0.35F,
                 coal ? ModelParts.glow(light) : light, ModelParts.overlay(),
                 coal ? 0.95F * faceGlow : 0.88F, coal ? 0.72F * faceGlow : 0.86F, coal ? 0.33F * faceGlow : 0.80F, 1.0F);
         // tick marks: 11 of them around the top half
@@ -70,7 +70,7 @@ public class GaugeModel extends BlockModelRenderer {
         // needle + hub
         float value = readNeedle(entry, coal);
         double angle = Math.toRadians(200.0D - value * 220.0D);
-        ModelParts.needle(pose, vc, BLACK(), 7.6F, 7.6F, 15.15F, 4.6F, 0.7F, angle, light, ModelParts.overlay(), 0.08F, 0.08F, 0.08F, 1.0F);
+        ModelParts.needle(pose, vc, BLACK(), 7.6F, 7.6F, 15.15F, 4.6F, 0.7F, angle, light, 0.08F, 0.08F, 0.08F, 1.0F);
         ModelParts.box(pose, vc, BRASS(), 7.0F, 7.0F, 15.2F, 1.4F, 1.4F, 0.5F, light, ModelParts.overlay(), 0.8F, 0.6F, 0.24F, 1.0F);
         // glass highlight
         ModelParts.box(pose, vc, GLASS(), 3.2F, 3.2F, 15.4F, 4.0F, 9.0F, 0.1F, ModelParts.glow(light), ModelParts.overlay(), 0.9F, 0.95F, 1.0F, 0.13F);

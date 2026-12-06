@@ -40,7 +40,7 @@ public class LeversModel extends BlockModelRenderer {
         // pivot bolt
         ModelParts.box(pose, vc, BRASS(), 7.0F, 1.6F, 7.0F, 2.0F, 2.0F, 2.0F, light, ModelParts.overlay(), 0.9F, 0.7F, 0.3F, 1.0F);
         // small engraved label plate (different tint for brake)
-        ModelParts.box(pose, vc, throttle ? RED_CLOTH : GOLD(), 4.0F, 1.0F, 12.6F, 8.0F, 3.0F, 0.6F, light, ModelParts.overlay(),
+        ModelParts.box(pose, vc, throttle ? RED_CLOTH() : GOLD(), 4.0F, 1.0F, 12.6F, 8.0F, 3.0F, 0.6F, light, ModelParts.overlay(),
                 throttle ? 0.72F : 0.95F, throttle ? 0.16F : 0.78F, 0.12F, 1.0F);
     }
 }

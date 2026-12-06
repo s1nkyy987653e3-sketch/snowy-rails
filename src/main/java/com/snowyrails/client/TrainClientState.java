@@ -78,7 +78,11 @@ public final class TrainClientState {
     @Nullable
     public static com.snowyrails.train.TrainContraptionEntity findEntity(Level level) {
         if (level == null) return null;
-        for (var e : level.entitiesForRendering()) {
+        // 1.20.1 has no entitiesForRendering(): query the entity getter around the known train X
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(
+                exactX - 32.0D, level.getMinBuildHeight(), -32.0D,
+                exactX + 96.0D, level.getMaxBuildHeight(), 32.0D);
+        for (net.minecraft.world.entity.Entity e : level.getEntities(null, box, e -> true)) {
             if (e instanceof com.snowyrails.train.TrainContraptionEntity t) return t;
         }
         return null;

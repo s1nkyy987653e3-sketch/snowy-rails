@@ -25,8 +25,8 @@ public class FrostOverlay implements IGuiOverlay {
         if (frost <= 0.02F) return;
 
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(net.minecraft.client.renderer.GlStateManager.SourceFactor.SRC_ALPHA,
-                net.minecraft.client.renderer.GlStateManager.DestFactor.ONE);      // ADD
+        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);      // ADD
         gfx.setColor(0.72F, 0.88F, 1.0F, Math.min(1.0F, frost));
         gfx.blit(VIGNETTE, 0, 0, 0, 0, width, height, width, height);
         gfx.setColor(1F, 1F, 1F, 1F);

@@ -46,6 +46,11 @@ public final class SRParticlesClient {
                 return new SteamParticle(level, x, y, z, dx, dy, dz, null);
             }
         }
+
+        @Override
+        public net.minecraft.client.particle.ParticleRenderType getRenderType() {
+            return RENDER_TYPE;
+        }
     }
 
     static final class AuroraParticle extends net.minecraft.client.particle.TextureSheetParticle {
@@ -76,6 +81,11 @@ public final class SRParticlesClient {
                 return new AuroraParticle(level, x, y, z, dx, dy, dz);
             }
         }
+
+        @Override
+        public net.minecraft.client.particle.ParticleRenderType getRenderType() {
+            return RENDER_TYPE;
+        }
     }
 
     static final class FrostParticle extends net.minecraft.client.particle.TextureSheetParticle {
@@ -96,5 +106,14 @@ public final class SRParticlesClient {
                 return new FrostParticle(level, x, y, z);
             }
         }
+
+        @Override
+        public net.minecraft.client.particle.ParticleRenderType getRenderType() {
+            return RENDER_TYPE;
+        }
     }
+
+    /** Shared render type for the three ad-hoc particle classes above. */
+    static net.minecraft.client.particle.ParticleRenderType RENDER_TYPE =
+            net.minecraft.client.particle.ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
 }

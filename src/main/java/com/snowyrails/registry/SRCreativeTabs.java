@@ -31,6 +31,7 @@ public final class SRCreativeTabs {
                 out.accept(new ItemStack(SRBlocks.DEPOT_PLANK.get()));
                 out.accept(new ItemStack(SRBlocks.DEPOT_BEAM.get()));
                 out.accept(new ItemStack(SRBlocks.DEPOT_ROOF.get()));
+                out.accept(new ItemStack(SRItems.GUIDE.get()));
                 out.accept(new ItemStack(SRItems.PISTOL.get()));
                 out.accept(new ItemStack(SRItems.RIFLE.get()));
                 out.accept(new ItemStack(SRItems.AMMO.get()));

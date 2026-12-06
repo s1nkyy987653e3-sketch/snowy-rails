@@ -15,6 +15,9 @@ public final class SRItems {
     /** Stack size is a fixed 16: item properties are built before the config is loaded. */
     public static final RegistryObject<Item> AMMO = SRRegistry.ITEMS.register("ammo",
             () -> new Item(new Item.Properties().stacksTo(16)));
+    /** The starting item: the run manual (also the mod's "how to play" screen). */
+    public static final RegistryObject<Item> GUIDE = SRRegistry.ITEMS.register("guide_book",
+            () -> new com.snowyrails.item.GuideBook(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MEDKIT = SRRegistry.ITEMS.register("medkit", MedkitItem::new);
     public static final RegistryObject<Item> CANNED_BEEF = SRRegistry.ITEMS.register("canned_beef",
             () -> new CannedFoodItem(6, 0.7F));

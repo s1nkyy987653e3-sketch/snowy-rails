@@ -17,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -129,6 +130,32 @@ public class ServerEvents {
         SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
                 new com.snowyrails.network.ColdPacket(1.0F, d.clothingTier(), false));
         com.snowyrails.cold.ColdSystem.state(sp);
+
+        // ---- entry point: a fresh run hands out the waybill, basic clothes and coal,
+        //      so the player is never dropped into the blizzard empty handed
+        giveStarterKit(sp);
+    }
+
+    private static void giveStarterKit(ServerPlayer sp) {
+        if (sp.getPersistentData().getBoolean("snowyrails_startkit")) return;
+        sp.getPersistentData().putBoolean("snowyrails_startkit", true);
+        var inv = sp.getInventory();
+        ItemStack[] kit = {
+                new ItemStack(com.snowyrails.registry.SRItems.GUIDE.get()),
+                new ItemStack(com.snowyrails.registry.SRItems.CLOTH_T1_HELMET.get()),
+                new ItemStack(com.snowyrails.registry.SRItems.CLOTH_T1_CHEST.get()),
+                new ItemStack(com.snowyrails.registry.SRItems.CLOTH_T1_LEGS.get()),
+                new ItemStack(com.snowyrails.registry.SRItems.CLOTH_T1_BOOTS.get()),
+                new ItemStack(net.minecraft.world.item.Items.COAL, 8),
+                new ItemStack(com.snowyrails.registry.SRItems.CANNED_BEEF.get(), 2)
+        };
+        for (ItemStack stack : kit) {
+            if (!inv.add(stack)) sp.drop(stack, false);
+        }
+        sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("snowyrails.msg.start"), false);
+        // a short title card: the run starts the moment the player can see the train
+        SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                new com.snowyrails.network.TitlePacket("snowyrails.title.start", "snowyrails.subtitle.start"));
     }
 
     @SubscribeEvent

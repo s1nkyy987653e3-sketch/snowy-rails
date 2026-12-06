@@ -52,16 +52,14 @@ jobs:
               m = re.match(r'.*?([\w/.-]+\.java):(\d+): error: (.*)', l)
               if not m:
                   continue
+              # javac puts the source line, the caret and then symbol:/location: on the next
+              # lines - keep all of them, they are the only diagnostics we get out of CI
               detail = ['ERR ' + m.group(3)]
-              for nxt in lines[i + 1:i + 5]:
-                  t = nxt.strip()
-                  if t.startswith('symbol:') or t.startswith('location:') \
-                          or t.startswith('required:') or t.startswith('found:') \
-                          or t.startswith('reason:') or t.startswith('^'):
-                      detail.append(t)
-                  else:
-                      break
-              out.append(f"::error file={m.group(1)},line={m.group(2)}::{' | '.join(detail)[:1200]}")
+              for nxt in lines[i + 1:i + 6]:
+                  detail.append('    ' + nxt.strip()[:200])
+              msg = ' | '.join(detail)[:4000].replace('%', '%25').replace('\r', '')
+              msg = msg.replace('\n', '%0A')
+              out.append(f"::error file={m.group(1)},line={m.group(2)}::{msg}")
           # the raw javac context is the most useful part: source line + caret
           for i, l in enumerate(lines):
               if re.search(r'\.java:\d+: error:', l):

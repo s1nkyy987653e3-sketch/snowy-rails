@@ -3,6 +3,7 @@ package com.snowyrails.train;
 import com.snowyrails.SnowyRails;
 import com.snowyrails.config.SRConfig;
 import com.snowyrails.data.RunData;
+import com.snowyrails.data.TrainSnapshotStore;
 import com.snowyrails.network.SRNetwork;
 import com.snowyrails.network.TrainBlocksPacket;
 import com.snowyrails.registry.SRBlocks;
@@ -180,7 +181,7 @@ public final class TrainManager {
         TrainContraptionEntity ent = respawnEntity(level, d);
         if (ent != null) {
             ent.setSnapshot(snap);
-            com.snowyrails.data.TrainSnapshotStore.save(d, snap);
+            TrainSnapshotStore.save(d, snap);
         }
 
         // 2) re-seat the players and the cat: they must not fall when the floor disappears
@@ -231,7 +232,7 @@ public final class TrainManager {
         }
         TrainContraptionEntity ent = new TrainContraptionEntity(level, d.exactTrainX,
                 d.trainOrigin.getY(), d.trainOrigin.getZ(), SRConfig.trainLength());
-        TrainSnapshot snap = com.snowyrails.data.TrainSnapshotStore.get(d);
+        TrainSnapshot snap = TrainSnapshotStore.get(d);
         ent.setSnapshot(snap);
         level.increaseMaxEntityRadius(SRConfig.entityRadius());
         level.addFreshEntity(ent);
@@ -294,7 +295,7 @@ public final class TrainManager {
             }
         }
 
-        if (ent != null) level.removeEntity(ent, Entity.RemovalReason.DISCARDED);
+        if (ent != null) ent.discard();
         d.entityUUID = null;
         d.trainAssembled = false;
         d.setDirty();

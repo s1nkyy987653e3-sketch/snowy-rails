@@ -27,12 +27,13 @@ public final class WeaponHandler {
     private WeaponHandler() {}
 
     public static void serverShoot(ServerPlayer player, float clientPitch, float clientYaw, boolean aiming) {
-        ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof GunItem gun)) {
-            stack = player.getOffhandItem();
-            if (!(stack.getItem() instanceof GunItem g2)) return;
-            gun = g2;
+        GunItem gun = null;
+        if (player.getMainHandItem().getItem() instanceof GunItem main) {
+            gun = main;
+        } else if (player.getOffhandItem().getItem() instanceof GunItem off) {
+            gun = off;
         }
+        if (gun == null) return;
         // anti-spam: the cooldown is the server side fire rate
         if (player.getCooldowns().isOnCooldown(gun)) return;
         player.getCooldowns().addCooldown(gun, gun.cooldownTicks());

@@ -33,27 +33,27 @@ jobs:
           echo "---- exit handled (timeout means the server ran) ----"
 
       - name: Report the boot result
+        if: always()
         run: |
+          set +e
+          {
+            echo "== smoke: markers"
+            grep -n -E "Done \(|For help, type|Loading [0-9]+ mods|snowyrails" server.log | tail -25
+            echo "== smoke: first exceptions"
+            grep -n -E "Exception|Caused by|ERROR|Failed to|Unable to" server.log | head -40
+          } > smoke.txt
+          cat smoke.txt | tail -60
+          # everything valuable goes into annotations (api.github.com only, artifacts are unreachable)
           python3 - <<'PY'
-          import re
-          txt = open('server.log', errors='replace').read()
-          lines = txt.splitlines()
-          done = [l for l in lines if 'Done (' in l or 'For help, type' in l]
-          errs = [l for l in lines if re.search(r'(ERROR|Exception|Caused by)', l)]
-          body = []
-          body.append('Dedicated server smoke test')
-          body.append('')
-          body.append('server reached "Done": ' + ('YES' if done else 'NO'))
-          if done:
-              body.append('```\n' + done[0][-300:] + '\n```')
-          body.append('')
-          body.append('```')
-          body += [l[-300:] for l in errs[-40:]]
-          body.append('```')
-          open('smoke.txt', 'w').write('\n'.join(body))
-          print('\n'.join(body))
+          lines = open('smoke.txt', errors='replace').read().splitlines()
+          picked = [l for l in lines if l.strip()][:12]
+          for l in picked:
+              msg = l.replace('%', '%25')[:900]
+              print(f'::error::{msg}')
+          done = [l for l in lines if 'Done (' in l]
+          print(f'::error::SERVER_REACHED_DONE={bool(done)}')
           PY
-          gh issue comment 1 --repo "$GITHUB_REPOSITORY" --body-file smoke.txt
+          gh issue comment 1 --repo "$GITHUB_REPOSITORY" --body-file smoke.txt || true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

@@ -156,7 +156,9 @@ public final class SRConfig {
             pistolCooldownTicks = b.comment("4 shots per second.").defineInRange("pistolCooldownTicks", 5, 1, 200);
             rifleCooldownTicks = b.comment("1 shot per second.").defineInRange("rifleCooldownTicks", 20, 1, 400);
             meleeWeaponDamage = b.comment("Pipe wrench / axe melee damage against raiders.").defineInRange("meleeWeaponDamage", 5, 0, 100);
-            ammoStackSize = b.defineInRange("ammoStackSize", 16, 1, 64);
+            // documented only: item stack sizes are baked into the item properties at registry time
+            ammoStackSize = b.comment("Ammo stack size (16). Informational: item properties are built before the config loads.")
+                    .defineInRange("ammoStackSize", 16, 1, 64);
             b.pop();
 
             b.comment("Yeti boss").push("yeti");

@@ -9,8 +9,9 @@ public final class SRItems {
 
     public static final RegistryObject<Item> PISTOL = SRRegistry.ITEMS.register("pistol", PistolItem::new);
     public static final RegistryObject<Item> RIFLE = SRRegistry.ITEMS.register("rifle", RifleItem::new);
+    /** Stack size is a fixed 16: item properties are built before the config is loaded. */
     public static final RegistryObject<Item> AMMO = SRRegistry.ITEMS.register("ammo",
-            () -> new Item(new Item.Properties().stacksTo(com.snowyrails.config.SRConfig.ammoStackSize())));
+            () -> new Item(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> MEDKIT = SRRegistry.ITEMS.register("medkit", MedkitItem::new);
     public static final RegistryObject<Item> CANNED_BEEF = SRRegistry.ITEMS.register("canned_beef",
             () -> new CannedFoodItem(6, 0.7F));

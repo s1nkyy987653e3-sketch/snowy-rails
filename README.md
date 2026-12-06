@@ -28,6 +28,21 @@ A **separate datapack dimension** also exists (`snowyrails:snowy_passage`), gene
 `SnowyPassageGenerator`: flat snow at y=63, gravel embankment y=63..64, rails y=65 at
 z=±1, sleepers y=65 at z=0, the train floor at y=66, lamp posts every 24 blocks.
 
+## Language
+
+The whole visible text ships in two files, `assets/snowyrails/lang/en_us.json` and
+`ru_ru.json` (the 8 narrator lines of the death cutscene are Russian in both).
+
+## Verify
+
+```
+python3 tools/verify_all.py      # JSON validity, texture refs, lang keys, java syntax, call arity
+python3 tools/gen_textures.py    # rebuild the 51 textures
+```
+
+`tools/parse_java.py` is a tree-sitter syntax gate over all Java sources (no JDK needed),
+`tools/check_static_calls.py` catches calls to methods that do not exist with that arity.
+
 ## Where the spec lives in the code
 
 | Spec | Code |
@@ -43,6 +58,8 @@ z=±1, sleepers y=65 at z=0, the train floor at y=66, lamp posts every 24 blocks
 | YETI + DEPOT | `entity/YetiEntity.java`, `worldgen/DepotBuilder.java` |
 | Narrator + cutscenes | `cutscene/CutsceneManager.java` |
 | Reset manager | `worldgen/ResetManager.java` |
+| Optional VS2 2.4.x drive (Mode B, reflection only) | `train/ValkyrienTrainEngine.java` |
+| Emergency lamps of the engine state | `train/EmergencyLight.java` |
 | All tunables | `config/SRConfig.java` (server + client TOML) |
 
 ## Textures

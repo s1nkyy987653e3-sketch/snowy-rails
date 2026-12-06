@@ -31,6 +31,28 @@ public abstract class GeneratorDecoration {
     /** Stamp the part of this structure that falls inside {@code chunk}. */
     public abstract void decorate(ChunkAccess chunk, int minY, int sea);
 
+    /**
+     * Chunk-local writer: everything outside the current chunk is silently dropped, so a
+     * generator worker never touches a neighbour chunk it does not own yet.
+     */
+    protected void put(ChunkAccess chunk, int x, int y, int z, BlockState state) {
+        CURSOR.set(x, y, z);
+        if (y < chunk.getMinBuildHeight() || y >= chunk.getMaxBuildHeight()) return;
+        chunk.setBlockState(CURSOR, state, false);
+    }
+
+    private static final net.minecraft.core.BlockPos.MutableBlockPos CURSOR =
+            new net.minecraft.core.BlockPos.MutableBlockPos();
+
+    /** Deterministic 0..1 noise, no RandomSource (generation must stay parallel safe). */
+    protected double pseudo(int x, int z) {
+        long h = seed ^ (x * 0x9E3779B97F4A7C15L) ^ (z * 0xC2B2AE3D27D4EB4FL);
+        h ^= (h >>> 33);
+        h *= 0xff51afd7ed558ccdL;
+        h ^= (h >>> 33);
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
     // -------------------------------------------------------------- helpers
 
     protected static final BlockState AIR = Blocks.AIR.defaultBlockState();

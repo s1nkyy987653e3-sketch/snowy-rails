@@ -28,14 +28,14 @@ public class CommonEvents {
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
-            sp.server.getPlayerList().setKeepInventory(true);
+            sp.serverLevel().getServer().getPlayerList().setKeepInventory(true);
         }
     }
 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
-            RunData d = RunData.get(sp.server);
+            RunData d = RunData.get(sp.serverLevel());
             d.deaths++;
             d.setDirty();
         }

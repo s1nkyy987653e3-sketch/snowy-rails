@@ -12,17 +12,63 @@ import java.util.List;
 public final class SRArmorMaterials {
     private SRArmorMaterials() {}
 
-    /** Vanilla 1.20.1 uses a plain constructor (no codec). */
+    /**
+     * 1.20.1 ArmorMaterial is an interface (no plain constructor), so each tier is an
+     * anonymous implementation. No registry entry is needed for a modded set.
+     */
     public static ArmorMaterial make(String name, int durabilityFactor, int[] protection, int enchantment) {
         EnumMap<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
         map.put(ArmorItem.Type.BOOTS, protection[0]);
         map.put(ArmorItem.Type.LEGGINGS, protection[1]);
         map.put(ArmorItem.Type.CHESTPLATE, protection[2]);
         map.put(ArmorItem.Type.HELMET, protection[3]);
-        return new ArmorMaterial(map, enchantment, SoundEvents.ARMOR_EQUIP_LEATHER,
-                () -> Ingredient.of(net.minecraft.world.item.Items.LEATHER),
-                List.of(new ArmorMaterial.Layer(new net.minecraft.resources.ResourceLocation("snowyrails", name))),
-                durabilityFactor, 0.0F);
+        var layers = List.of(new ArmorMaterial.Layer(new net.minecraft.resources.ResourceLocation("snowyrails", name)));
+        return new ArmorMaterial() {
+            @Override
+            public int getDurabilityForType(ArmorItem.Type type) {
+                return durabilityFactor * type.getDurability(protection[0]);
+            }
+
+            @Override
+            public int getDefenseForType(ArmorItem.Type type) {
+                return map.getOrDefault(type, 0);
+            }
+
+            @Override
+            public int getEnchantmentValue() {
+                return enchantment;
+            }
+
+            @Override
+            public net.minecraft.sounds.SoundEvent getEquipSound() {
+                return SoundEvents.ARMOR_EQUIP_LEATHER;
+            }
+
+            @Override
+            public Ingredient getRepairIngredient() {
+                return Ingredient.of(net.minecraft.world.item.Items.LEATHER);
+            }
+
+            @Override
+            public String getName() {
+                return "snowyrails:" + name;
+            }
+
+            @Override
+            public float getToughness() {
+                return 0.0F;
+            }
+
+            @Override
+            public float getKnockbackResistance() {
+                return 0.0F;
+            }
+
+            @Override
+            public List<ArmorMaterial.Layer> getLayers() {
+                return layers;
+            }
+        };
     }
 
     /* Plain instances: an ArmorMaterial does not need to live in the registry for a custom

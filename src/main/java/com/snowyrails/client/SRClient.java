@@ -9,7 +9,6 @@ import com.snowyrails.registry.SRBlockEntities;
 import com.snowyrails.registry.SREntities;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -103,7 +102,7 @@ public final class SRClient {
         }
 
         @SubscribeEvent
-        public void onCameraSetup(ViewportEvent.ComputeCameraAngles event) {
+        public void onCameraSetup(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
             if (!com.snowyrails.cutscene.ClientCutsceneState.active()) return;
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.player == null) return;
@@ -143,15 +142,24 @@ public final class SRClient {
             return p.isShiftKeyDown() ? -1.0F : 1.0F;
         }
 
+        /**
+         * Camera POSITION for the cutscenes. 1.20.1 Forge has no position hook for the camera:
+         * the only client-side way to move it is to push the render space around by the delta
+         * between the eye we want and the eye the camera actually has, for the whole frame.
+         * The yaw / pitch come from {@link #onCameraSetup(ComputeCameraAngles)}.
+         */
         @SubscribeEvent
-        public void onCameraPos(ViewportEvent.ComputeCameraPosition event) {
+        public void onRenderStage(net.minecraftforge.client.event.RenderLevelStageEvent event) {
+            if (event.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) return;
             if (!com.snowyrails.cutscene.ClientCutsceneState.active()) return;
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player == null) return;
             int bx = (int) com.snowyrails.cutscene.ClientCutsceneState.trainX;
-            int by = com.snowyrails.config.SRConfig.trainBaseY();
-            int bz = com.snowyrails.config.SRConfig.trainZ();
-            // the yaw/pitch already aim at the look target (onCameraSetup), this only moves the eye
-            var eye = com.snowyrails.cutscene.ClientCutsceneState.camera(bx, by, bz);
-            event.getCamera().setPosition(eye.x, eye.y, eye.z);
+            int by = SRConfig.trainBaseY();
+            int bz = SRConfig.trainZ();
+            var want = com.snowyrails.cutscene.ClientCutsceneState.camera(bx, by, bz);
+            var have = event.getCamera().getPosition();
+            event.getPoseStack().translate(have.x - want.x, have.y - want.y, have.z - want.z);
         }
     }
 }

@@ -48,8 +48,9 @@ public class ServerEvents {
     public void onServerStarted(ServerStartedEvent event) {
         ServerLevel overworld = event.getServer().overworld();
         // survival by default, spawn in the lobby behind the parked train
-        event.getServer().setDefaultGameType(net.minecraft.world.level.GameType.SURVIVAL);
-        event.getServer().getPlayerList().setKeepInventory(true);
+        MinecraftServer srv = event.getServer();
+        srv.setDefaultGameType(net.minecraft.world.level.GameType.SURVIVAL);
+        srv.getPlayerList().setKeepInventory(true);
         overworld.setDefaultSpawnPos(new net.minecraft.core.BlockPos(
                 SRConfig.trainStartX() - 12, SRConfig.plainY() + 3, SRConfig.trainZ()), 0.0F);
         ResetManager.placeFirstTrainIfNeeded(overworld);

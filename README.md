@@ -6,6 +6,14 @@ a flat snow world, the hidden 30 s engine death timer, the cold / clothing tiers
 AURORA termocore, four gated station levels, raiders and vandals, the YETI, the wooden
 DEPOT and two cutscenes.
 
+## Download
+
+Ready-built jar: **https://github.com/s1nkyy987653e3-sketch/snowy-rails/releases/latest**
+
+Every push builds the mod in GitHub Actions and every `v*` tag attaches the jar
+(`SnowyRails-1.20.1-forge-1.0.0.jar`) to the release. Put it into `.minecraft/mods`
+alongside Forge 47.3.0 for Minecraft 1.20.1.
+
 ## Build
 
 ```

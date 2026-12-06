@@ -58,7 +58,7 @@ public final class ResetManager {
             // the rails first, then the hull (buildTrain only writes the train volume)
             StructurePopulator.restoreTrack(level, SRConfig.trainStartX() - 16,
                     SRConfig.trainStartX() + SRConfig.trainLength() + 16);
-            TrainBuilder.buildTrain(level, d, SRConfig.trainStartX());
+            com.snowyrails.train.TrainBuilder.buildTrain(level, d, SRConfig.trainStartX());
             d.exactTrainX = SRConfig.trainStartX() + 1;
             d.trainOrigin = new BlockPos(SRConfig.trainStartX() + 1, SRConfig.trainBaseY(), SRConfig.trainZ());
             d.trainPlacedInWorld = true;

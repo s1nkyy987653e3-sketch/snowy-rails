@@ -41,11 +41,15 @@ public final class StationSector {
      */
     public static int[] planFromLevel(net.minecraft.world.level.Level level) {
         try {
-            if (level.getServer() != null) return plan(level.getServer());
+            // ChunkAccess#getLevel is a WorldGenRegion during generation: no server, no seed
+            if (level instanceof net.minecraft.server.level.ServerLevel sl) return plan(sl.getServer());
         } catch (RuntimeException ignored) {
             // workers have no server access; fall through to the cache
         }
-        if (cachedXs.length == 0) refresh(level.getSeed(), 0, null);
+        if (cachedXs.length == 0) {
+            // a worker cannot ask the level for a seed, so fall back to the cached one
+            refresh(cachedSeed == Long.MIN_VALUE ? 0L : cachedSeed, 0, null);
+        }
         return cachedPlan;
     }
 

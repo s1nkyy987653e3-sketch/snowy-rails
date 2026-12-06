@@ -1,34 +1,14 @@
 package com.snowyrails.registry;
 
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.crafting.Ingredient;
-
-import java.util.EnumMap;
-import java.util.List;
 
 /** Three clothing tiers: ushanka + coat, sheepskin + valenki, "polar" worker suit. */
 public final class SRArmorMaterials {
     private SRArmorMaterials() {}
 
-    /**
-     * 1.20.1 ArmorMaterial is abstract (it ships the full constructor, no plain one):
-     * the anonymous subclass is what makes a custom set instantiable.
-     */
+    /** Boots, leggings, chest, helmet protection points. */
     public static ArmorMaterial make(String name, int durabilityFactor, int[] protection, int enchantment) {
-        EnumMap<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
-        map.put(ArmorItem.Type.BOOTS, protection[0]);
-        map.put(ArmorItem.Type.LEGGINGS, protection[1]);
-        map.put(ArmorItem.Type.CHESTPLATE, protection[2]);
-        map.put(ArmorItem.Type.HELMET, protection[3]);
-        var layers = List.of(new ArmorMaterial.Layer(new net.minecraft.resources.ResourceLocation("snowyrails", name)));
-        // ArmorMaterial is abstract in 1.20.1 but ships its full constructor: the anonymous
-        // subclass only exists to make it instantiable for a modded set.
-        return new ArmorMaterial(map, enchantment, SoundEvents.ARMOR_EQUIP_LEATHER,
-                () -> Ingredient.of(net.minecraft.world.item.Items.LEATHER), layers,
-                durabilityFactor, 0.0F) {
-        };
+        return new ClothArmorMaterial(name, durabilityFactor, protection, enchantment);
     }
 
     /* Plain instances: an ArmorMaterial does not need to live in the registry for a custom

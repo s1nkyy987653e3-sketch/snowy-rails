@@ -25,11 +25,11 @@ public final class EmergencyLight {
                 for (int z = zc - 1; z <= zc + 1; z++) {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState st = level.getBlockState(p);
-                    if (st.getBlock() instanceof LanternBlock && st.hasProperty(BlockStateProperties.HANGING)) {
-                        boolean lit = st.hasProperty(BlockStateProperties.LIT) ? st.getValue(BlockStateProperties.LIT) : true;
-                        if (lit != on) {
-                            level.setBlock(p, st.setValue(BlockStateProperties.LIT, on), 3);
-                        }
+                    // vanilla lanterns keep their own look: the emergency light only matters while
+                    // the engine is dead, and there the contraption renderer shades them
+                    if (st.getBlock() instanceof LanternBlock && st.hasProperty(BlockStateProperties.HANGING)
+                            && st.hasProperty(BlockStateProperties.LIT) && st.getValue(BlockStateProperties.LIT) != on) {
+                        level.setBlock(p, st.setValue(BlockStateProperties.LIT, on), 3);
                     }
                 }
             }

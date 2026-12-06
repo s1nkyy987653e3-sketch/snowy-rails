@@ -27,7 +27,30 @@ jobs:
           gradle-version: '8.1.1'
 
       - name: Build
-        run: gradle build --stacktrace --no-daemon
+        run: |
+          set -o pipefail
+          gradle build --stacktrace --no-daemon 2>&1 | tee build.log
+
+      - name: Report compile errors as annotations
+        if: failure()
+        run: |
+          python3 - <<'EOF'
+          import re, os
+          lines = open('build.log', errors='replace').read().splitlines()
+          errs = [l for l in lines if re.search(r'\.java:\d+: (error|warning):', l)]
+          if not errs:
+              errs = [l for l in lines if 'error' in l.lower()][:20]
+          out = []
+          for l in errs[:40]:
+              m = re.match(r'.*?([\w/.-]+\.java):(\d+): error: (.*)', l)
+              if m:
+                  out.append(f"::error file={m.group(1)},line={m.group(2)}::{m.group(3)[:400]}")
+              else:
+                  out.append(f"::error::{l[:400].replace(chr(0),'')}")
+          print('\n'.join(out))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('```\n' + '\n'.join(lines[-150:]) + '\n```\n')
+          EOF
 
       - name: Collect jar
         run: |

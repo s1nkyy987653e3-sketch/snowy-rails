@@ -1,0 +1,124 @@
+package com.snowyrails.client;
+
+import com.snowyrails.client.hud.ColdHud;
+import com.snowyrails.config.SRConfig;
+import com.snowyrails.client.hud.FrostOverlay;
+import com.snowyrails.client.hud.SubtitleHud;
+import com.snowyrails.client.render.*;
+import com.snowyrails.registry.SRBlockEntities;
+import com.snowyrails.registry.SREntities;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+
+/** Client bootstrapping: renderers, overlays, camera. Registered from the mod bus. */
+public final class SRClient {
+    private SRClient() {}
+
+    public static void clientSetup(final FMLClientSetupEvent event) {
+        MinecraftForge.EVENT_BUS.register(new ClientEvents());
+        event.enqueueWork(() -> {
+            BlockEntityRenderers.register(SRBlockEntities.GAUGE_PANEL.get(), GaugePanelRenderer::new);
+            BlockEntityRenderers.register(SRBlockEntities.LEVERS.get(), LeversRenderer::new);
+            BlockEntityRenderers.register(SRBlockEntities.ENGINE.get(), EngineRenderer::new);
+            BlockEntityRenderers.register(SRBlockEntities.SOFA.get(), SofaRenderer::new);
+            BlockEntityRenderers.register(SRBlockEntities.KITCHEN.get(), KitchenRenderer::new);
+            BlockEntityRenderers.register(SRBlockEntities.BED.get(), BedRenderer::new);
+            BlockEntityRenderers.register(SRBlockEntities.CARGO.get(), CargoRenderer::new);
+        });
+    }
+
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(SREntities.TRAIN_CONTRAPTION.get(), TrainContraptionRenderer::new);
+        event.registerEntityRenderer(SREntities.BLACK_CAT.get(), BlackCatRenderer::new);
+        event.registerEntityRenderer(SREntities.RAIDER.get(), RaiderRenderer::new);
+        event.registerEntityRenderer(SREntities.YETI.get(), YetiRenderer::new);
+        event.registerEntityRenderer(SREntities.SURVIVOR.get(), SurvivorRenderer::new);
+        event.registerEntityRenderer(SREntities.BOULDER.get(), BoulderRenderer::new);
+    }
+
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        com.snowyrails.client.model.EntityModels.register(event);
+    }
+
+    public static void registerOverlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) {
+        event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
+                "cold_hud", ColdHud.INSTANCE);
+        event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
+                "frost_vignette", FrostOverlay.INSTANCE);
+        event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
+                "subtitles", (gui, gfx, partialTick, width, height) ->
+                        SubtitleHud.INSTANCE.render(gfx, width, height, partialTick));
+        event.registerAboveAll("cutscene_black", (gui, gfx, partialTick, width, height) -> {
+            if (com.snowyrails.cutscene.ClientCutsceneState.active()) {
+                double fade = com.snowyrails.cutscene.ClientCutsceneState.fade;
+                if (fade > 0.0D) {
+                    gfx.fill(0, 0, width, height, (int) (Math.min(0.92D, fade) * 255.0D) << 24);
+                }
+                if (SRConfig.letterbox()) {
+                    int bar = Math.max(12, height / 10);
+                    gfx.fill(0, 0, width, bar, 0xFF000000);
+                    gfx.fill(0, height - bar, width, height, 0xFF000000);
+                }
+            }
+        });
+    }
+
+    /** Client tick + camera + overlays all live in one small event handler. */
+    public static final class ClientEvents {
+        @SubscribeEvent
+        public void onClientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+            if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.level == null) {
+                TrainClientState.reset();
+                return;
+            }
+            TrainClientState.ensureEntityRadius(mc.level);
+            var ent = TrainClientState.findEntity(mc.level);
+            if (ent != null) {
+                TrainClientHandler.carryStandingPlayers(mc, ent);
+            }
+            if (com.snowyrails.cutscene.ClientCutsceneState.active()) {
+                com.snowyrails.cutscene.ClientCutsceneState.ticks++;
+                int d = com.snowyrails.cutscene.ClientCutsceneState.duration;
+                int t = com.snowyrails.cutscene.ClientCutsceneState.ticks;
+                if (t >= d) {
+                    com.snowyrails.cutscene.ClientCutsceneState.clear();
+                } else {
+                    com.snowyrails.cutscene.ClientCutsceneState.fade = t > d * 0.75D ? (t - d * 0.75D) / (d * 0.25D) : 0.0D;
+                }
+            }
+            SubtitleHud.tick();
+        }
+
+        @SubscribeEvent
+        public void onCameraSetup(ViewportEvent.ComputeCameraAngles event) {
+            if (!com.snowyrails.cutscene.ClientCutsceneState.active()) return;
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player == null) return;
+            int bx = (int) com.snowyrails.cutscene.ClientCutsceneState.trainX;
+            int by = com.snowyrails.config.SRConfig.trainBaseY();
+            int bz = com.snowyrails.config.SRConfig.trainZ();
+            var eye = com.snowyrails.cutscene.ClientCutsceneState.camera(bx, by, bz);
+            var target = com.snowyrails.cutscene.ClientCutsceneState.lookTarget(bx, by, bz);
+            float[] rot = com.snowyrails.cutscene.CatmullRom.lookAt(eye, target);
+            event.setYaw(rot[0]);
+            event.setPitch(rot[1]);
+        }
+
+        @SubscribeEvent
+        public void onCameraPos(ViewportEvent.ComputeCameraPosition event) {
+            if (!com.snowyrails.cutscene.ClientCutsceneState.active()) return;
+            int bx = (int) com.snowyrails.cutscene.ClientCutsceneState.trainX;
+            int by = com.snowyrails.config.SRConfig.trainBaseY();
+            int bz = com.snowyrails.config.SRConfig.trainZ();
+            var eye = com.snowyrails.cutscene.ClientCutsceneState.camera(bx, by, bz);
+            event.setX(eye.x);
+            event.setY(eye.y);
+            event.setZ(eye.z);
+        }
+    }
+}

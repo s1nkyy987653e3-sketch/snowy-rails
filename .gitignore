@@ -1,0 +1,19 @@
+# gradle / forge
+.gradle/
+build/
+out/
+run/
+logs/
+*.hprof
+
+# ide
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# generated
+src/generated/

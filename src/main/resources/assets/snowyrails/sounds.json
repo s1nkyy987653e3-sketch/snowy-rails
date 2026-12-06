@@ -1,0 +1,15 @@
+{
+  "engine_idle": { "category": "block", "sounds": [ { "name": "snowyrails:engine_idle", "stream": false } ], "subtitle": "snowyrails.sub.engine_idle" },
+  "engine_start": { "category": "block", "sounds": [ { "name": "snowyrails:engine_start", "stream": false } ], "subtitle": "snowyrails.sub.engine_start" },
+  "engine_stall": { "category": "block", "sounds": [ { "name": "snowyrails:engine_stall", "stream": false } ], "subtitle": "snowyrails.sub.engine_stall" },
+  "train_move": { "category": "block", "sounds": [ { "name": "snowyrails:train_move", "stream": false } ], "subtitle": "snowyrails.sub.train_move" },
+  "whistle": { "category": "block", "sounds": [ { "name": "snowyrails:whistle", "stream": false } ], "subtitle": "snowyrails.sub.whistle" },
+  "pistol_shot": { "category": "player", "sounds": [ { "name": "snowyrails:pistol_shot", "stream": false } ], "subtitle": "snowyrails.sub.pistol" },
+  "rifle_shot": { "category": "player", "sounds": [ { "name": "snowyrails:rifle_shot", "stream": false } ], "subtitle": "snowyrails.sub.rifle" },
+  "yeti_roar": { "category": "hostile", "sounds": [ { "name": "snowyrails:yeti_roar", "stream": false } ], "subtitle": "snowyrails.sub.yeti_roar" },
+  "yeti_slam": { "category": "hostile", "sounds": [ { "name": "snowyrails:yeti_slam", "stream": false } ], "subtitle": "snowyrails.sub.yeti_slam" },
+  "cargo_pulse": { "category": "block", "sounds": [ { "name": "snowyrails:cargo_pulse", "stream": false } ], "subtitle": "snowyrails.sub.cargo" },
+  "blizzard": { "category": "ambient", "sounds": [ { "name": "snowyrails:blizzard", "stream": true } ], "subtitle": "snowyrails.sub.blizzard" },
+  "cutscene_death": { "category": "music", "sounds": [ { "name": "snowyrails:cutscene_death", "stream": true } ] },
+  "cutscene_win": { "category": "music", "sounds": [ { "name": "snowyrails:cutscene_win", "stream": true } ] }
+}

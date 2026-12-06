@@ -1,0 +1,7 @@
+{
+  "type": "snowyrails:snowy_passage",
+  "generator": {
+    "type": "snowyrails:snowy_passage",
+    "biome": "snowyrails:snowy_passage"
+  }
+}

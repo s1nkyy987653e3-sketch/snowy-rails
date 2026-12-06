@@ -103,7 +103,16 @@ jobs:
             echo '```'
             unzip -l "$jar" | head -5
             echo "... $classes classes, $assets asset entries"
-            unzip -l "$jar" | grep -E 'mods.toml|pack.mcmeta|snowyrails/(SR|SnowyRails)' | head -10
+            echo ''
+            echo 'asset groups:'
+            for d in lang sounds textures models blockstates particles; do
+              n=$(unzip -l "$jar" | grep -c "snowyrails/$d/" || true)
+              echo "  $d: $n"
+            done
+            n=$(unzip -l "$jar" | grep -c 'data/snowyrails/' || true)
+            echo "  data/: $n"
+            echo ''
+            unzip -p "$jar" META-INF/mods.toml | grep -E 'modId|version|displayName|mandatory|versionRange' | head -12
             echo '```'
           } > jar-report.txt
           if [ "$classes" -lt 100 ] || [ "$assets" -lt 100 ] || [ "$meta" -lt 1 ]; then

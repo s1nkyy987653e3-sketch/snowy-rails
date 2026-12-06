@@ -32,7 +32,7 @@ public class IzbaDecoration extends GeneratorDecoration {
                 int h = H + ((Math.floorMod(x * 7 + z * 13, 3) == 0) ? 1 : 0);
                 if (edge) {
                     for (int y = y0 - 1; y < y0 + h; y++) {
-                        double n = pseudo(x * 3 + y, z * 5 - y);
+                        double n = pseudo(x * 3 + y, z * 5 - y, seed);
                         BlockState st = n > 0.82 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState() : SPRUCE_LOG;
                         put(chunk, x, y, z, st);
                     }
@@ -95,15 +95,10 @@ public class IzbaDecoration extends GeneratorDecoration {
         // footprint snow clearance so the hut never floats on a snow lip
         for (int x = x0 - 2; x <= x0 + W + 1; x++) {
             for (int z = z0 - 1; z <= z0 + D; z++) {
-                if (pseudo(x, z) > 0.7) put(chunk, x, y0 + 2, z, SNOW_LAYER);
+                if (pseudo(x, z, seed) > 0.7) put(chunk, x, y0 + 2, z, SNOW_LAYER);
             }
         }
     }
 
     private static final BlockState LAMP_STATE = Blocks.LANTERN.defaultBlockState();
-
-    private double pseudo(int x, int z) {
-        long h = (x * 0x9E3779B97F4A7C15L) ^ (z * 0xC2B2AE3D27D4EB4FL) ^ seed;
-        return Math.floorMod(StationPlan.mix(h), 1000) / 1000.0D;
-    }
 }

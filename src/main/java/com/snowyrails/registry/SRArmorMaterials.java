@@ -13,8 +13,8 @@ public final class SRArmorMaterials {
     private SRArmorMaterials() {}
 
     /**
-     * 1.20.1 ArmorMaterial is an interface (no plain constructor), so each tier is an
-     * anonymous implementation. No registry entry is needed for a modded set.
+     * 1.20.1 ArmorMaterial is abstract (it ships the full constructor, no plain one):
+     * the anonymous subclass is what makes a custom set instantiable.
      */
     public static ArmorMaterial make(String name, int durabilityFactor, int[] protection, int enchantment) {
         EnumMap<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
@@ -23,51 +23,11 @@ public final class SRArmorMaterials {
         map.put(ArmorItem.Type.CHESTPLATE, protection[2]);
         map.put(ArmorItem.Type.HELMET, protection[3]);
         var layers = List.of(new ArmorMaterial.Layer(new net.minecraft.resources.ResourceLocation("snowyrails", name)));
-        return new ArmorMaterial() {
-            @Override
-            public int getDurabilityForType(ArmorItem.Type type) {
-                return durabilityFactor * type.getDurability(protection[0]);
-            }
-
-            @Override
-            public int getDefenseForType(ArmorItem.Type type) {
-                return map.getOrDefault(type, 0);
-            }
-
-            @Override
-            public int getEnchantmentValue() {
-                return enchantment;
-            }
-
-            @Override
-            public net.minecraft.sounds.SoundEvent getEquipSound() {
-                return SoundEvents.ARMOR_EQUIP_LEATHER;
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return Ingredient.of(net.minecraft.world.item.Items.LEATHER);
-            }
-
-            @Override
-            public String getName() {
-                return "snowyrails:" + name;
-            }
-
-            @Override
-            public float getToughness() {
-                return 0.0F;
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return 0.0F;
-            }
-
-            @Override
-            public List<ArmorMaterial.Layer> getLayers() {
-                return layers;
-            }
+        // ArmorMaterial is abstract in 1.20.1 but ships its full constructor: the anonymous
+        // subclass only exists to make it instantiable for a modded set.
+        return new ArmorMaterial(map, enchantment, SoundEvents.ARMOR_EQUIP_LEATHER,
+                () -> Ingredient.of(net.minecraft.world.item.Items.LEATHER), layers,
+                durabilityFactor, 0.0F) {
         };
     }
 

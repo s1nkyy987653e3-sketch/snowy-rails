@@ -187,6 +187,12 @@ public class SnowyPassageGenerator extends ChunkGenerator {
         // raiders are spawned by the run script, not by the vanilla spawner
     }
 
+    /** The flat plain starts at sea level - 63, exactly like the vanilla flat preset. */
+    @Override
+    public int getMinY() {
+        return getSeaLevel() - 63;
+    }
+
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState randomState) {
         int sea = SRConfig.plainY();

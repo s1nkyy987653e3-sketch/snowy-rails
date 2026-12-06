@@ -52,15 +52,22 @@ jobs:
               m = re.match(r'.*?([\w/.-]+\.java):(\d+): error: (.*)', l)
               if not m:
                   continue
-              detail = [m.group(3)]
-              for nxt in lines[i + 1:i + 4]:
+              detail = ['ERR ' + m.group(3)]
+              for nxt in lines[i + 1:i + 5]:
                   t = nxt.strip()
-                  if t.startswith('symbol:') or t.startswith('location:') or t.startswith('required:') \
-                          or t.startswith('found:') or t.startswith('reason:'):
+                  if t.startswith('symbol:') or t.startswith('location:') \
+                          or t.startswith('required:') or t.startswith('found:') \
+                          or t.startswith('reason:') or t.startswith('^'):
                       detail.append(t)
                   else:
                       break
-              out.append(f"::error file={m.group(1)},line={m.group(2)}::{' | '.join(detail)[:900]}")
+              out.append(f"::error file={m.group(1)},line={m.group(2)}::{' | '.join(detail)[:1200]}")
+          # the raw javac context is the most useful part: source line + caret
+          for i, l in enumerate(lines):
+              if re.search(r'\.java:\d+: error:', l):
+                  for ctx in lines[max(0, i - 1):i + 6]:
+                      print('CTX', ctx)
+                  print('---')
           print('\n'.join(out[:50]))
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
               f.write('```\n' + '\n'.join(lines[-200:]) + '\n```\n')

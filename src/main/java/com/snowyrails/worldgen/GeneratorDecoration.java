@@ -45,7 +45,7 @@ public abstract class GeneratorDecoration {
             new net.minecraft.core.BlockPos.MutableBlockPos();
 
     /** Deterministic 0..1 noise, no RandomSource (generation must stay parallel safe). */
-    protected double pseudo(int x, int z) {
+    protected static double pseudo(int x, int z, long seed) {
         long h = seed ^ (x * 0x9E3779B97F4A7C15L) ^ (z * 0xC2B2AE3D27D4EB4FL);
         h ^= (h >>> 33);
         h *= 0xff51afd7ed558ccdL;

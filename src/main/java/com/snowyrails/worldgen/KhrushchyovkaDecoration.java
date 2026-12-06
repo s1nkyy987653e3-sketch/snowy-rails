@@ -37,7 +37,7 @@ public class KhrushchyovkaDecoration extends GeneratorDecoration {
                 for (int z = z0; z <= z0 + D - 1; z++) {
                     boolean edge = x == x0 || x == x0 + W - 1 || z == z0 || z == z0 + D - 1;
                     if (!edge) continue;
-                    double n = pseudo(x + y * 3, z - y * 7);
+                    double n = pseudo(x + y * 3, z - y * 7, seed);
                     put(chunk, x, y, z, n > 0.88 ? CRACKED_BRICKS : (y < y0 + 2 ? DEEPSLATE_BRICKS : STONE_BRICKS));
                 }
             }
@@ -125,9 +125,4 @@ public class KhrushchyovkaDecoration extends GeneratorDecoration {
     }
 
     private static final net.minecraft.world.level.block.state.BlockState LAMP_STATE = Blocks.LANTERN.defaultBlockState();
-
-    private double pseudo(int x, int z) {
-        long h = (x * 0x9E3779B97F4A7C15L) ^ (z * 0xC2B2AE3D27D4EB4FL) ^ seed;
-        return Math.floorMod(StationPlan.mix(h), 1000) / 1000.0D;
-    }
 }

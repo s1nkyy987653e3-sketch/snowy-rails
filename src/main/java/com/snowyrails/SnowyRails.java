@@ -37,11 +37,14 @@ public class SnowyRails {
         com.snowyrails.worldgen.SRFeatures.CHUNK_GENERATORS.register(bus);
 
         bus.addListener(SnowyRails::commonSetup);
-        bus.addListener(com.snowyrails.client.SRClient::clientSetup);
-        bus.addListener(com.snowyrails.client.SRClient::registerRenderers);
-        bus.addListener(com.snowyrails.client.SRClient::registerLayers);
-        bus.addListener(com.snowyrails.client.SRClient::registerOverlays);
-        bus.addListener(com.snowyrails.client.SRParticlesClient::register);
+        // client only: a dedicated server must never load these classes
+        net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> () -> {
+                    bus.addListener(com.snowyrails.client.SRClient::clientSetup);
+                    bus.addListener(com.snowyrails.client.SRClient::registerRenderers);
+                    bus.addListener(com.snowyrails.client.SRClient::registerLayers);
+                    bus.addListener(com.snowyrails.client.SRClient::registerOverlays);
+                });
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SRConfig.SERVER_SPEC, "snowyrails-server.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SRConfig.CLIENT_SPEC, "snowyrails-client.toml");

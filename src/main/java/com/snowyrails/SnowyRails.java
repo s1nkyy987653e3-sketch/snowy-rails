@@ -37,7 +37,6 @@ public class SnowyRails {
         com.snowyrails.worldgen.SRFeatures.CHUNK_GENERATORS.register(bus);
 
         bus.addListener(SnowyRails::commonSetup);
-        bus.addListener(com.snowyrails.network.SRNetwork::register);
         bus.addListener(com.snowyrails.client.SRClient::clientSetup);
         bus.addListener(com.snowyrails.client.SRClient::registerRenderers);
         bus.addListener(com.snowyrails.client.SRClient::registerLayers);

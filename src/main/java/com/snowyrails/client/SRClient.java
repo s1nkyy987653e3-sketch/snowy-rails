@@ -84,6 +84,7 @@ public final class SRClient {
             var ent = TrainClientState.findEntity(mc.level);
             if (ent != null) {
                 TrainClientHandler.carryStandingPlayers(mc, ent);
+                TrainClientHandler.containInTrain(mc, ent);
             }
             if (com.snowyrails.cutscene.ClientCutsceneState.active()) {
                 com.snowyrails.cutscene.ClientCutsceneState.ticks++;

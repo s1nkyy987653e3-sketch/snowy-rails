@@ -318,7 +318,7 @@ public final class TrainManager {
         for (ServerPlayer sp : level.players()) {
             if (sp.getVehicle() != null) continue;
             if (!d.isInsideTrain(sp.getX(), sp.getY(), sp.getZ())) continue;
-            double floorY = SRConfig.trainBaseY();
+            double floorY = SRConfig.trainBaseY() + 1.0D;   // the deck the player stands on
             double px = sp.getX() + dx;
             double py = Math.max(sp.getY(), floorY);
             sp.setPos(px, py, sp.getZ());
@@ -343,8 +343,9 @@ public final class TrainManager {
 
     // ==================================================================== helpers
 
+    /** World Y of the deck the player stands on (the train hull starts one block above its base). */
     public static double floorY() {
-        return SRConfig.trainBaseY();
+        return SRConfig.trainBaseY() + 1.0D;
     }
 
     public static boolean isTrainBlock(BlockState st) {

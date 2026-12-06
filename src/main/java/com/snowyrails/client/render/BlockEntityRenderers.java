@@ -2,7 +2,6 @@ package com.snowyrails.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.snowyrails.client.render.renderers.BlockModelRenderer;
-import com.snowyrails.client.render.renderers.StaticBlockRenderers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;

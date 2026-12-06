@@ -86,7 +86,10 @@ public final class SRClient {
                 int d = com.snowyrails.cutscene.ClientCutsceneState.duration;
                 int t = com.snowyrails.cutscene.ClientCutsceneState.ticks;
                 if (t >= d) {
+                    int finished = com.snowyrails.cutscene.ClientCutsceneState.id;
                     com.snowyrails.cutscene.ClientCutsceneState.clear();
+                    com.snowyrails.network.SRNetwork.CHANNEL.sendToServer(
+                            new com.snowyrails.network.CutsceneDonePacket(finished));
                 } else {
                     com.snowyrails.cutscene.ClientCutsceneState.fade = t > d * 0.75D ? (t - d * 0.75D) / (d * 0.25D) : 0.0D;
                 }
@@ -107,6 +110,29 @@ public final class SRClient {
             float[] rot = com.snowyrails.cutscene.CatmullRom.lookAt(eye, target);
             event.setYaw(rot[0]);
             event.setPitch(rot[1]);
+        }
+
+        @SubscribeEvent
+        public void onInput(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+            // right click on the moving train: raytrace the virtual panels and send the panel id
+            if (!event.isAttack() && event.isUseItem()) {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.player == null || mc.level == null) return;
+                var ent = TrainClientState.findEntity(mc.level);
+                if (ent == null) return;
+                int panel = com.snowyrails.train.TrainPanelPicker.pick(mc, ent);
+                if (panel >= 0) {
+                    float value = panel == com.snowyrails.train.TrainInteraction.PANEL_THROTTLE
+                            ? throttleValue(mc.player) : 0.0F;
+                    com.snowyrails.network.SRNetwork.CHANNEL.sendToServer(
+                            new com.snowyrails.network.TrainInteractPacket(panel, value));
+                    event.setCanceled(true);
+                }
+            }
+        }
+
+        private static float throttleValue(net.minecraft.client.player.LocalPlayer p) {
+            return p.isShiftKeyDown() ? -1.0F : 1.0F;
         }
 
         @SubscribeEvent

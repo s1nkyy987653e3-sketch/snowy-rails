@@ -231,6 +231,15 @@ public class RunData extends SavedData {
         return isStationFlagged(index);
     }
 
+    public int trainZ() {
+        return SRConfig.trainZ();
+    }
+
+    /** world X of the cat's sofa spot (local x = 41, sofa blocks 39..42) */
+    public double sofaX() {
+        return exactTrainX + 41.5D;
+    }
+
     public double trainAabbMinX() { return exactTrainX - 0.35D; }
     public double trainAabbMaxX() { return exactTrainX + SRConfig.trainLength() + 0.35D; }
     public double trainAabbMinZ() { return SRConfig.trainZ() - 1.9D; }

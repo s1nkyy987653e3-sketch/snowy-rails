@@ -7,8 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
@@ -42,9 +40,9 @@ public final class TrainBuilder {
         int y = SRConfig.trainBaseY();
         int z = SRConfig.trainZ();
 
-        // clear the volume first (the plain has trees/snow there)
+        // clear the volume first (the plain has trees/snow there, the floor stays at y)
         for (int lx = -2; lx < LEN + 2; lx++) {
-            for (int ly = -1; ly < 7; ly++) {
+            for (int ly = 1; ly < 7; ly++) {
                 for (int lz = -3; lz <= 3; lz++) {
                     level.setBlock(new BlockPos(x0 + lx, y + ly, z + lz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
@@ -56,12 +54,21 @@ public final class TrainBuilder {
             int end = carEnd(car);
             buildCarriage(level, x0, y, z, start, end, car);
         }
-        // couplers
+        // couplers: a ribbed bellows pipe the player can walk through
         for (int coupler : new int[]{14, 28, 44}) {
-            for (int zz = -1; zz <= 1; zz++) {
-                set(level, x0, y, z, coupler, 0, zz, SRBlocks.STEEL_PLATE.get().defaultBlockState());
-                set(level, x0, y, z, coupler, 3, zz, SRBlocks.STEEL_PLATE.get().defaultBlockState());
+            for (int zz = -2; zz <= 2; zz++) {
+                for (int ly = 0; ly <= 4; ly++) {
+                    if (Math.abs(zz) <= 1 && ly >= 1 && ly <= 3) {
+                        set(level, x0, y, z, coupler, ly, zz, Blocks.AIR.defaultBlockState());
+                    } else if (ly == 0) {
+                        set(level, x0, y, z, coupler, ly, zz, SRBlocks.TRAIN_FLOOR.get().defaultBlockState());
+                    } else {
+                        set(level, x0, y, z, coupler, ly, zz, SRBlocks.STEEL_PLATE.get().defaultBlockState());
+                    }
+                }
             }
+            // lamp over the coupler so the corridor never goes fully dark
+            set(level, x0, y, z, coupler, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
         // locomotive nose
         for (int zz = -2; zz <= 2; zz++) {
@@ -105,7 +112,8 @@ public final class TrainBuilder {
             for (int lz = -2; lz <= 2; lz++) {
                 set(level, x0, y, z, lx, 0, lz, floor);
                 boolean side = Math.abs(lz) == 2;
-                if (side) {
+                // the couplers are open on the z sides so the train is one long corridor
+                if (side && lx != s && lx != e) {
                     for (int ly = 1; ly <= 3; ly++) {
                         // window band: glass in the middle row every other block
                         boolean window = ly == 2 && Math.floorMod(lx, 2) == 1 && !isDoorBlock(lx, car);
@@ -114,16 +122,7 @@ public final class TrainBuilder {
                 }
                 set(level, x0, y, z, lx, 4, lz, roof);
             }
-            // cabin ends have a wall with a doorway
-            if (lx == s || lx == e) {
-                boolean door = Math.abs(lx - (s + e) / 2) < 1;
-                for (int lz = -2; lz <= 2; lz++) {
-                    for (int ly = 1; ly <= 3; ly++) {
-                        if (door) continue;
-                        set(level, x0, y, z, lx, ly, lz, wall);
-                    }
-                }
-            }
+
             // ceilings and lights
             if (Math.floorMod(lx, 3) == 0) {
                 set(level, x0, y, z, lx, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
@@ -133,22 +132,24 @@ public final class TrainBuilder {
         // ---- interior props
         switch (car) {
             case 0 -> {
-                // cab: gauges on the wall at x+2, levers at x+4 / x+6, coal scuttle
+                // cab: gauges on the wall at x+2, levers at x+4 / x+6, coal scuttle.
+                // control row at local z = -1, the walkway runs between z = 1 and the wall
                 set(level, x0, y, z, 2, 2, -2, SRBlocks.GAUGE_PANEL.get().defaultBlockState()
                         .setValue(com.snowyrails.block.GaugePanelBlock.FACING, Direction.SOUTH));
-                set(level, x0, y, z, 4, 1, 1, SRBlocks.LEVERS.get().defaultBlockState()
+                set(level, x0, y, z, 4, 1, -1, SRBlocks.LEVERS.get().defaultBlockState()
                         .setValue(com.snowyrails.block.LeversBlock.KIND, com.snowyrails.block.LeversBlock.Kind.THROTTLE)
-                        .setValue(com.snowyrails.block.LeversBlock.FACING, Direction.WEST));
-                set(level, x0, y, z, 6, 1, 1, SRBlocks.LEVERS.get().defaultBlockState()
+                        .setValue(com.snowyrails.block.LeversBlock.FACING, Direction.SOUTH));
+                set(level, x0, y, z, 6, 1, -1, SRBlocks.LEVERS.get().defaultBlockState()
                         .setValue(com.snowyrails.block.LeversBlock.KIND, com.snowyrails.block.LeversBlock.Kind.BRAKE)
-                        .setValue(com.snowyrails.block.LeversBlock.FACING, Direction.WEST));
-                set(level, x0, y, z, 9, 1, -2, SRBlocks.KITCHEN.get().defaultBlockState());
-                // the engine room door (a real block door is overkill: a wall opening with the engine behind it)
-                set(level, x0, y, z, 11, 1, 2, Blocks.AIR.defaultBlockState());
-                set(level, x0, y, z, 11, 2, 2, Blocks.AIR.defaultBlockState());
-                set(level, x0, y, z, 11, 3, 2, Blocks.AIR.defaultBlockState());
+                        .setValue(com.snowyrails.block.LeversBlock.FACING, Direction.SOUTH));
+                set(level, x0, y, z, 9, 1, -1, SRBlocks.KITCHEN.get().defaultBlockState());
+                // the engine sits behind a doorway in the cab's forward bulkhead
                 set(level, x0, y, z, 12, 1, 2, SRBlocks.ENGINE_BLOCK.get().defaultBlockState());
-                set(level, x0, y, z, 12, 2, 2, Blocks.SPRUCE_TRAPDOOR.defaultBlockState());
+                set(level, x0, y, z, 12, 2, 2, SRBlocks.STEEL_PLATE.get().defaultBlockState());
+                set(level, x0, y, z, 13, 1, 2, Blocks.AIR.defaultBlockState());
+                set(level, x0, y, z, 13, 2, 2, Blocks.AIR.defaultBlockState());
+                // a coal bucket next to the engine door
+                set(level, x0, y, z, 12, 1, 1, Blocks.BARREL.defaultBlockState());
             }
             case 1 -> {
                 // crates + chests
@@ -181,10 +182,10 @@ public final class TrainBuilder {
             }
             case 2 -> {
                 // galley
-                set(level, x0, y, z, 31, 1, -1, SRBlocks.KITCHEN.get().defaultBlockState());
-                set(level, x0, y, z, 32, 1, -1, Blocks.CRAFTING_TABLE.defaultBlockState());
-                set(level, x0, y, z, 30, 1, 1, Blocks.BARREL.defaultBlockState());
-                // sofa (red velour) at 39..42 along z=1
+                set(level, x0, y, z, 31, 1, 1, SRBlocks.KITCHEN.get().defaultBlockState());
+                set(level, x0, y, z, 32, 1, 1, Blocks.CRAFTING_TABLE.defaultBlockState());
+                set(level, x0, y, z, 30, 1, -1, Blocks.BARREL.defaultBlockState());
+                // sofa (red velour) at 39..42 along z=1, the cat sleeps at 41
                 for (int lx = 39; lx <= 42; lx++) {
                     set(level, x0, y, z, lx, 1, 1, SRBlocks.SOFA.get().defaultBlockState());
                 }

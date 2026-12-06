@@ -3,7 +3,6 @@ package com.snowyrails.client.hud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 /** Cinematic subtitles (cutscenes, station titles). */
 public class SubtitleHud {

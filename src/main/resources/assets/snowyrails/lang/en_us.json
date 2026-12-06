@@ -1,6 +1,5 @@
 {
   "itemGroup.snowyrails.main": "Snowy Rails",
-
   "block.snowyrails.steel_plate": "Riveted Steel Plate",
   "block.snowyrails.snow_cut_steel": "Frost-Cut Steel",
   "block.snowyrails.train_wall": "Carriage Wall",
@@ -17,7 +16,6 @@
   "block.snowyrails.depot_plank": "Depot Plank",
   "block.snowyrails.depot_beam": "Depot Beam",
   "block.snowyrails.depot_roof": "Depot Roof",
-
   "item.snowyrails.pistol": "Pistol",
   "item.snowyrails.rifle": "Rifle",
   "item.snowyrails.ammo": "Cartridges",
@@ -36,33 +34,28 @@
   "item.snowyrails.cloth_t3_chest": "Polar Suit",
   "item.snowyrails.cloth_t3_legs": "Polar Trousers",
   "item.snowyrails.cloth_t3_boots": "Polar Boots",
-
   "entity.snowyrails.train_contraption": "Train",
   "entity.snowyrails.black_cat": "Black Cat",
   "entity.snowyrails.raider": "Bandit",
   "entity.snowyrails.yeti": "YETI",
   "entity.snowyrails.survivor": "Survivor",
   "entity.snowyrails.boulder": "Ice Boulder",
-
   "snowyrails.raider.vandal": "Vandal",
   "snowyrails.cargo.status": "AURORA core integrity: %s / %s",
   "snowyrails.gauge.readback": "The needles tremble.",
   "snowyrails.bed.saved": "This bunk is yours now.",
   "snowyrails.hud.cold": "FROZEN",
-
   "snowyrails.msg.engine_silent": "The engine fell silent...",
   "snowyrails.msg.yeti": "Something huge is breathing in the snow.",
   "snowyrails.msg.yeti_dead": "The pass is open. The depot lights are on.",
   "snowyrails.msg.depot_open": "The wooden depot is warm again.",
   "snowyrails.msg.reset_done": "The line has been cleared. A new run begins.",
-
   "snowyrails.title.station": "STATION",
   "snowyrails.title.l1": "Lonely izba",
   "snowyrails.title.l2": "Panel block",
   "snowyrails.title.l3": "Frozen town",
   "snowyrails.title.yeti": "The pass",
   "snowyrails.title.depot": "Wooden depot",
-
   "snowyrails.cutscene.death.1": "The engine fell silent... and with it fell the last warmth.",
   "snowyrails.cutscene.death.2": "They were almost there. Just a little more - but snow does not know how to wait.",
   "snowyrails.cutscene.death.3": "The train was their home. Now it will be their monument.",
@@ -73,7 +66,6 @@
   "snowyrails.cutscene.death.8": "The driver knew the rule: the engine must never fall silent. Never.",
   "snowyrails.cutscene.death.again": "The cold takes you. The line resets.",
   "snowyrails.cutscene.win.line": "They arrived. Warmth, light and living people - this time winter lost.",
-
   "snowyrails.sub.engine_idle": "Engine idling",
   "snowyrails.sub.engine_start": "Engine catching",
   "snowyrails.sub.engine_stall": "Engine stalling",
@@ -85,8 +77,8 @@
   "snowyrails.sub.yeti_slam": "Yeti slams the ground",
   "snowyrails.sub.cargo": "AURORA hums",
   "snowyrails.sub.blizzard": "Blizzard",
-
   "death.attack.snowyrails.freezing": "%1$s froze to death",
   "death.attack.snowyrails.yeti_slam": "%1$s was flattened by the yeti",
-  "death.attack.snowyrails.vandal": "%1$s was beaten by a vandal"
+  "death.attack.snowyrails.vandal": "%1$s was beaten by a vandal",
+  "snowyrails.cutscene.win.credits": "CREDITS  -  Snowy Rails  -  warmth, light, living people."
 }

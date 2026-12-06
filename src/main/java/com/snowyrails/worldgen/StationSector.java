@@ -1,6 +1,5 @@
 package com.snowyrails.worldgen;
 
-import com.snowyrails.config.SRConfig;
 import net.minecraft.server.MinecraftServer;
 
 /**

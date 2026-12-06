@@ -1,6 +1,5 @@
 package com.snowyrails.cutscene;
 
-import com.snowyrails.SnowyRails;
 import com.snowyrails.config.SRConfig;
 import com.snowyrails.data.RunData;
 import com.snowyrails.network.SRNetwork;
@@ -13,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -112,16 +110,16 @@ public final class CutsceneManager {
         level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable(WIN_LINE), false);
     }
 
-    /** After the cutscene the run is over: the player is respawned at the train bed with keepInventory. */
-    public static void serverEndCutscene(MinecraftServer server, int id) {
+    /**
+     * Client finished its timeline (the client tick sends {@link com.snowyrails.network.CutsceneDonePacket}).
+     * The server then closes the run: credits for the win, a fresh reset for the death.
+     */
+    public static void serverFinish(int id) {
+        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
         RunData d = RunData.get(server);
         d.cutscenePlaying = false;
         d.setDirty();
-        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (id == ID_DEATH) {
-                sp.sendSystemMessage(Component.translatable("snowyrails.cutscene.death.again"));
-            }
-        }
         if (id == ID_DEATH) {
             server.getPlayerList().setKeepInventory(true);
             d.runLost = false;
@@ -131,9 +129,22 @@ public final class CutsceneManager {
             d.velocityBps = 0.0F;
             d.throttle = 0.0F;
             d.brake = 0.0F;
+            d.runSeedOffset++;
+            d.stationPlan = com.snowyrails.worldgen.StationPlan.buildDefaultPlan(d.worldSeed, d.runSeedOffset);
+            d.stationFlags = 0L;
+            d.stationRaided = 0L;
+            d.stationsVisited = 0;
+            d.cargoHP = SRConfig.cargoMaxHp();
+            d.yetiDead = false;
+            d.yetiSpawned = false;
+            d.depotReached = false;
             d.setDirty();
-            // a new run: bump the seed, keep the progress flags (the player keeps the clothes)
             com.snowyrails.worldgen.ResetManager.requestReset(server);
+            for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+                sp.sendSystemMessage(Component.translatable("snowyrails.cutscene.death.again"));
+            }
+        } else {
+            server.getPlayerList().broadcastSystemMessage(Component.translatable("snowyrails.cutscene.win.credits"), false);
         }
     }
 

@@ -1,7 +1,6 @@
 package com.snowyrails.client.render;
 
 import com.snowyrails.client.render.renderers.GaugeModel;
-import com.snowyrails.registry.SRBlocks;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
 

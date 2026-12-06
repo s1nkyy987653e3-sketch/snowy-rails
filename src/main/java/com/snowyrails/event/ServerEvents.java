@@ -81,8 +81,8 @@ public class ServerEvents {
         RunData d = RunData.get(level);
         if (!d.trainPlacedInWorld) return;
 
-        // ---- 1) kinematics + assembly/disassembly
-        TrainManager.tick(level);
+        // ---- 1) kinematics + assembly/disassembly (Mode B takes over when VS2 is present)
+        if (!com.snowyrails.train.ValkyrienTrainEngine.available()) TrainManager.tick(level);
         // ---- 2) engine, fuel, wear, hidden timer
         EngineController.tick(level, d);
         // ---- 3) cold for every player
@@ -93,6 +93,10 @@ public class ServerEvents {
         StructurePopulator.tick(level, d);
         // ---- 5) run script: yeti arena, depot, reset slices
         com.snowyrails.event.RunScript.tick(level, d);
+        // ---- 6) optional VS2 drive (60 Hz physics callback, no-op without the mod)
+        com.snowyrails.train.ValkyrienTrainEngine.physTick(level, d.exactTrainX);
+
+        // ---- 7) the AURORA panel/engine restart of a moving train was validated by TrainInteraction
         ResetManager.tick(level);
 
         // ---- network: 20 Hz train state, plus the initial snapshot for late joiners

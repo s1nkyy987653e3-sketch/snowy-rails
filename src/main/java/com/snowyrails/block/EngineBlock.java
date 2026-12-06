@@ -3,7 +3,6 @@ package com.snowyrails.block;
 import com.snowyrails.block.entity.EngineBlockEntity;
 import com.snowyrails.config.SRConfig;
 import com.snowyrails.data.RunData;
-import com.snowyrails.train.EngineController;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;

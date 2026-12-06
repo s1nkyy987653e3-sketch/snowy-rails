@@ -2,11 +2,9 @@ package com.snowyrails.worldgen;
 
 import com.snowyrails.config.SRConfig;
 import com.snowyrails.data.RunData;
-import com.snowyrails.worldgen.DepotBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
 
 /**
  * Keeps the run repeatable: remembers how far the train got ({@code lastMaxDistanceX}),

@@ -3,7 +3,6 @@ package com.snowyrails.entity;
 import com.snowyrails.config.SRConfig;
 import com.snowyrails.data.RunData;
 import com.snowyrails.registry.SREntities;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -85,12 +84,18 @@ public class BlackCatEntity extends Mob {
         this.tailAngle += isSleeping() ? 0.005F : 0.09F;
         if (!level().isClientSide() && tickCount % 20 == 0) {
             RunData d = RunData.get(level());
-            if (!d.trainAssembled && !isSitting()) {
-                // always comes back to the sofa when the train stops
-                BlockPos sofa = new BlockPos((int) Math.floor(d.exactTrainX + SOFA_LOCAL_X),
-                        SRConfig.trainBaseY() + 1, SRConfig.trainZ());
-                if (distanceToSqr(sofa.getX(), sofa.getY(), sofa.getZ()) > 36) {
+            boolean onTrain = d.isInsideTrain(getX(), getY(), getZ());
+            // the sofa is home: a stray cat walks back, and a riding cat never dismounts on its own
+            if (!d.trainAssembled && !onTrain && !isSitting() && getVehicle() == null
+                    && distanceToSqr(d.sofaX(), SRConfig.trainBaseY() + 1, d.trainZ()) < 400.0D) {
+                double dx = d.sofaX() - getX();
+                double dz = d.trainZ() - getZ();
+                if (Math.abs(dx) + Math.abs(dz) < 6.0D) {
                     setSitting(true);
+                    setSleeping(true);
+                    getNavigation().stop();
+                } else {
+                    getNavigation().moveTo(d.sofaX(), SRConfig.trainBaseY() + 1, d.trainZ(), 0.9D);
                 }
             }
         }

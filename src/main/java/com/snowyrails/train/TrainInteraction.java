@@ -2,7 +2,6 @@ package com.snowyrails.train;
 
 import com.snowyrails.config.SRConfig;
 import com.snowyrails.data.RunData;
-import com.snowyrails.network.SRNetwork;
 import com.snowyrails.network.TrainInteractPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,7 +55,7 @@ public final class TrainInteraction {
             case PANEL_BRAKE -> EngineController.setBrake(player, value);
             case PANEL_ENGINE -> {
                 if (value < -0.5F) EngineController.action(player, com.snowyrails.network.EngineActionPacket.FUEL);
-                else EngineController.action(player, com.snowyrails.network.EngineActionPacket.RESTART);
+                else EngineController.restartFromPanel(level, d);
             }
             case PANEL_SOFA -> seat(player, d, level, 44.2D);
             case PANEL_BED -> seat(player, d, level, 50.0D);

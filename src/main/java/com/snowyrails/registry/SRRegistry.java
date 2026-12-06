@@ -1,7 +1,6 @@
 package com.snowyrails.registry;
 
 import com.snowyrails.SnowyRails;
-import com.snowyrails.worldgen.SRFeatures;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;

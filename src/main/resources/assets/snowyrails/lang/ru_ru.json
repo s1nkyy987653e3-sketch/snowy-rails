@@ -1,6 +1,5 @@
 {
   "itemGroup.snowyrails.main": "Snowy Rails",
-
   "block.snowyrails.steel_plate": "Клёпаная стальная плита",
   "block.snowyrails.snow_cut_steel": "Морозная сталь",
   "block.snowyrails.train_wall": "Стена вагона",
@@ -17,7 +16,6 @@
   "block.snowyrails.depot_plank": "Доска депо",
   "block.snowyrails.depot_beam": "Балка депо",
   "block.snowyrails.depot_roof": "Крыша депо",
-
   "item.snowyrails.pistol": "Пистолет",
   "item.snowyrails.rifle": "Винтовка",
   "item.snowyrails.ammo": "Патроны",
@@ -36,7 +34,6 @@
   "item.snowyrails.cloth_t3_chest": "Полярный костюм",
   "item.snowyrails.cloth_t3_legs": "Полярные штаны",
   "item.snowyrails.cloth_t3_boots": "Полярные ботинки",
-
   "entity.snowyrails.black_cat": "Чёрный кот",
   "entity.snowyrails.raider": "Бандит",
   "entity.snowyrails.yeti": "ЙЕТИ",
@@ -60,5 +57,28 @@
   "snowyrails.cutscene.win.line": "Они доехали. Тепло, свет и живые люди — в этот раз зима проиграла.",
   "death.attack.snowyrails.freezing": "%1$s замёрз насмерть",
   "death.attack.snowyrails.yeti_slam": "%1$s раздавлен йети",
-  "death.attack.snowyrails.vandal": "%1$s забит вандалом"
+  "death.attack.snowyrails.vandal": "%1$s забит вандалом",
+  "snowyrails.cutscene.win.credits": "ТИТРЫ  -  Snowy Rails  -  тепло, свет, живые люди.",
+  "snowyrails.cutscene.death.again": "Холод забирает вас. Линия начинается заново.",
+  "snowyrails.msg.depot_open": "Деревянное депо снова тёплое.",
+  "snowyrails.msg.reset_done": "Путь расчищен. Новый забег начинается.",
+  "snowyrails.title.station": "СТАНЦИЯ",
+  "snowyrails.title.l1": "Одинокая изба",
+  "snowyrails.title.l2": "Панельный дом",
+  "snowyrails.title.l3": "Замёрзший город",
+  "snowyrails.title.yeti": "Перевал",
+  "snowyrails.title.depot": "Деревянное депо",
+  "entity.snowyrails.train_contraption": "Поезд",
+  "entity.snowyrails.boulder": "Ледяная глыба",
+  "snowyrails.sub.engine_idle": "Двигатель на холостых",
+  "snowyrails.sub.engine_start": "Двигатель запускается",
+  "snowyrails.sub.engine_stall": "Двигатель глохнет",
+  "snowyrails.sub.train_move": "Колёса на рельсах",
+  "snowyrails.sub.whistle": "Гудок",
+  "snowyrails.sub.pistol": "Выстрел из пистолета",
+  "snowyrails.sub.rifle": "Выстрел из винтовки",
+  "snowyrails.sub.yeti_roar": "Йети ревёт",
+  "snowyrails.sub.yeti_slam": "Йети бьёт по земле",
+  "snowyrails.sub.cargo": "«АВРОРА» гудит",
+  "snowyrails.sub.blizzard": "Буран"
 }

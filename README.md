@@ -14,6 +14,16 @@ Every push builds the mod in GitHub Actions and every `v*` tag attaches the jar
 (`SnowyRails-1.20.1-forge-1.0.0.jar`) to the release. Put it into `.minecraft/mods`
 alongside Forge 47.3.0 for Minecraft 1.20.1.
 
+## How to play
+
+1. Put the jar into `mods` (Forge 47.3.0 / MC 1.20.1).
+2. New world → **More** → World Type **Snowy Rails** → Create.
+3. You spawn behind the train with your "Waybill" (right-click = rules), a T1 clothing
+   set, coal and food. The boiler is already lit.
+4. Walk into the cab (carriage 1), right-click the throttle lever, then the brake to stop.
+5. Stations every 600-800 blocks: loot, watch the AURORA core in carriage 2, and after the
+   YETI dies follow the rails to the wooden depot.
+
 ## Build
 
 ```

@@ -8,7 +8,7 @@ public final class SREffects {
     private SREffects() {}
 
     /** Marker effect: the player is inside the warm train / a building (used by the frost overlay). */
-    public static final RegistryObject<MobEffect> WARMTH = EFFECT_REGISTRY.register("warmth", WarmthEffect::new);
+    public static final RegistryObject<MobEffect> WARMTH = SRRegistry.EFFECTS.register("warmth", WarmthEffect::new);
 
     public static class WarmthEffect extends MobEffect {
         public WarmthEffect() {

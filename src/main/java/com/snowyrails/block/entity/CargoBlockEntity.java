@@ -76,14 +76,14 @@ public class CargoBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putInt("pulse", pulseTick);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         pulseTick = tag.getInt("pulse");
     }
 

@@ -47,43 +47,21 @@ jobs:
           python3 - <<'EOF'
           import re, os
           lines = open('build.log', errors='replace').read().splitlines()
-          errs = [l for l in lines if re.search(r'\.java:\d+: (error|warning):', l)]
-          if not errs:
-              errs = [l for l in lines if 'error' in l.lower()][:20]
           out = []
-          for l in errs[:40]:
+          for i, l in enumerate(lines):
               m = re.match(r'.*?([\w/.-]+\.java):(\d+): error: (.*)', l)
-              if m:
-                  out.append(f"::error file={m.group(1)},line={m.group(2)}::{m.group(3)[:400]}")
-              else:
-                  out.append(f"::error::{l[:400].replace(chr(0),'')}")
-          print('\n'.join(out))
+              if not m:
+                  continue
+              detail = [m.group(3)]
+              for nxt in lines[i + 1:i + 4]:
+                  t = nxt.strip()
+                  if t.startswith('symbol:') or t.startswith('location:') or t.startswith('required:') \
+                          or t.startswith('found:') or t.startswith('reason:'):
+                      detail.append(t)
+                  else:
+                      break
+              out.append(f"::error file={m.group(1)},line={m.group(2)}::{' | '.join(detail)[:900]}")
+          print('\n'.join(out[:50]))
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              f.write('```\n' + '\n'.join(lines[-150:]) + '\n```\n')
+              f.write('```\n' + '\n'.join(lines[-200:]) + '\n```\n')
           EOF
-
-      - name: Collect jar
-        run: |
-          mkdir -p dist
-          find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
-          ls -l dist
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SnowyRails-jar
-          path: dist/*.jar
-          if-no-files-found: error
-
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
-          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('Snowy Rails build {0}', github.run_number) }}
-          body: |
-            Snowy Rails 1.0.0 - Minecraft 1.20.1 / Forge 47.3.0
-
-            Put the jar into `mods/`. Requires Forge 47.3.0+ for 1.20.1.
-            Valkyrien Skies 2.4.x is optional (Mode B drive).
-          files: dist/*.jar
-          fail_on_unmatched_files: true

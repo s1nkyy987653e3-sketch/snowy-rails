@@ -1,6 +1,7 @@
 package com.snowyrails.registry;
 
 import com.snowyrails.entity.*;
+import com.snowyrails.train.TrainContraptionEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.RegistryObject;

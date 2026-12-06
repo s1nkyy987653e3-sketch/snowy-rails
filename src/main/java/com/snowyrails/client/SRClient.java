@@ -149,6 +149,7 @@ public final class SRClient {
             int bx = (int) com.snowyrails.cutscene.ClientCutsceneState.trainX;
             int by = com.snowyrails.config.SRConfig.trainBaseY();
             int bz = com.snowyrails.config.SRConfig.trainZ();
+            // the yaw/pitch already aim at the look target (onCameraSetup), this only moves the eye
             var eye = com.snowyrails.cutscene.ClientCutsceneState.camera(bx, by, bz);
             event.setX(eye.x);
             event.setY(eye.y);

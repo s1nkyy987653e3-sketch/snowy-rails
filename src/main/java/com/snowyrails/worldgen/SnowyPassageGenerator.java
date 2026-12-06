@@ -88,14 +88,14 @@ public class SnowyPassageGenerator extends ChunkGenerator {
             for (int lz = 0; lz < 16; lz++) {
                 int wx = baseX + lx;
                 int wz = baseZ + lz;
-                int absZ = Math.abs(wz);
+                int relZ = wz - SRConfig.trainZ();      // 0 = the centre line of the track
+                int absZ = Math.abs(relZ);
                 c.wx = wx;
                 c.wz = wz;
 
-                // ------------------------------------------------ plain: y=63 snow top, floor y=66
+                // ------------------------------------------------ plain: top block y=63, train floor y=66
                 c.put(chunk, wx, minY, sea - 1, STONE);
-                c.put(chunk, wx, sea, sea, DIRT);
-                c.put(chunk, wx, sea + 1, sea + 1, SNOW_BLOCK);
+                c.put(chunk, wx, sea, sea, SNOW_BLOCK);
                 if (hash2(wx / 5, wz / 5) % 7 == 0) {
                     c.put(chunk, wx, sea + 2, sea + 2, SNOW_LAYER);
                 }
@@ -107,12 +107,12 @@ public class SnowyPassageGenerator extends ChunkGenerator {
                 if (absZ == railZ) {
                     c.put(chunk, wx, sea + 2, sea + 2, RAIL);        // rails y=65 at z=+-1
                 }
-                if (wz == 0 && Math.floorMod(wx, 2) == 0) {
+                if (relZ == 0 && Math.floorMod(wx, 2) == 0) {
                     c.put(chunk, wx, sea + 2, sea + 2, SLEEPER);     // sleepers y=65 at z=0
                 }
 
                 // ------------------------------------------------ lamp posts every 24 blocks
-                if (absZ == 5 && Math.floorMod(wx, lampSpacing) == 0) {
+                if (relZ == 5 && Math.floorMod(wx, lampSpacing) == 0) {
                     int poleBase = sea + 2;
                     c.put(chunk, wx, poleBase, poleBase + 3, FENCE);
                     chunk.setBlockState(c.pos.set(wx, poleBase + 4, wz), LAMP, false);
@@ -121,12 +121,12 @@ public class SnowyPassageGenerator extends ChunkGenerator {
         }
 
         // sparse frozen spruce, kept away from the track corridor
-        if (Math.abs(baseZ) > 24 && Math.floorMod(baseX, 3) == 0) {
+        if (Math.abs(baseZ - SRConfig.trainZ()) > 24 && Math.floorMod(baseX, 3) == 0) {
             long hs = hash2(baseX, baseZ);
             if (hs % 23 == 0) {
                 int tx = baseX + (int) Math.floorMod(hs >> 8, 16);
                 int tz = baseZ + (int) Math.floorMod(hs >> 16, 16);
-                if (Math.abs(tz) > 12) {
+                if (Math.abs(tz - SRConfig.trainZ()) > 12) {
                     int trunk = 3 + (int) Math.floorMod(hs >> 24, 4);
                     for (int y = 2; y <= trunk + 1; y++) {
                         chunk.setBlockState(c.pos.set(tx, sea + y, tz), SPRUCE_LOG, false);
@@ -188,8 +188,10 @@ public class SnowyPassageGenerator extends ChunkGenerator {
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState randomState) {
         int sea = SRConfig.plainY();
-        int top = sea + 2;                                  // snow / embankment top
-        if (Math.floorMod(x, SRConfig.lampSpacing()) == 0 && Math.abs(z) == 5) top += 5;
+        int rel = z - SRConfig.trainZ();
+        int top = sea;                                      // snow surface
+        if (Math.abs(rel) <= 3) top = sea + 2;              // embankment + rail head
+        if (Math.floorMod(x, SRConfig.lampSpacing()) == 0 && rel == 5) top = sea + 5;
         return top;
     }
 
@@ -200,9 +202,10 @@ public class SnowyPassageGenerator extends ChunkGenerator {
         BlockState[] states = new BlockState[height];
         for (int i = 0; i < height; i++) {
             int y = level.getMinBuildHeight() + i;
+            int rel = z - SRConfig.trainZ();
             if (y < sea) states[i] = STONE;
-            else if (y == sea) states[i] = DIRT;
-            else if (y <= sea + 2) states[i] = SNOW_BLOCK;
+            else if (y == sea) states[i] = Math.abs(rel) <= 3 ? GRAVEL : SNOW_BLOCK;
+            else if (y <= sea + 1 && Math.abs(rel) <= 3) states[i] = GRAVEL;
             else states[i] = Blocks.AIR.defaultBlockState();
         }
         return new NoiseColumn(level.getMinBuildHeight(), states);

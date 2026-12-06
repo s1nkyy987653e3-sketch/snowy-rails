@@ -86,10 +86,11 @@ public final class StationDecor {
         int maxZ = chunk.getPos().getMaxBlockZ();
         int spawnX = SRConfig.trainStartX();
         int sea = SRConfig.plainY();
+        int zc = SRConfig.trainZ();
         for (int x = minX; x <= maxX; x++) {
             if (Math.abs(x - spawnX) > 24) continue;
             for (int z = minZ; z <= maxZ; z++) {
-                int absZ = Math.abs(z);
+                int absZ = Math.abs(z - zc);
                 if (absZ <= 3) continue;
                 if (absZ > 12) continue;
                 var p = new net.minecraft.core.BlockPos.MutableBlockPos(x, sea + 1, z);

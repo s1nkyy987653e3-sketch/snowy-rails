@@ -247,7 +247,7 @@ public class RaiderEntity extends Monster {
             raider.configure(rank, vandal);
             double ox = x + level.random.nextGaussian() * 12;
             double oz = z + level.random.nextGaussian() * 12;
-            raider.moveTo(ox, SRConfig.plainY() + 3, oz, level.random.nextFloat() * 360.0F, 0.0F);
+            raider.moveTo(ox, SRConfig.plainY() + 3, SRConfig.trainZ() + oz, level.random.nextFloat() * 360.0F, 0.0F);
             level.addFreshEntity(raider);
         }
     }

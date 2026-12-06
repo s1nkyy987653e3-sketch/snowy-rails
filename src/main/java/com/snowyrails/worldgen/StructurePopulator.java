@@ -74,17 +74,17 @@ public final class StructurePopulator {
                 int side = (k == 0) ? -1 : 1;
                 int dz = side * (15 + rnd.nextInt(11));
                 int dx = rnd.nextInt(12) - 6;
-                BlockPos chestPos = new BlockPos(stationX + dx + 3, SRConfig.plainY() + 3, dz + 2);
+                BlockPos chestPos = new BlockPos(stationX + dx + 3, SRConfig.plainY() + 3, SRConfig.trainZ() + dz + 2);
                 fillChest(level, chestPos, LootTable.IZBA, rnd);
                 if (first && k == 0) giveSet(level, stationX + dx, dz, 1, rnd);
-                if (d.stationsVisited == 2) giveSet(level, stationX + dx, dz, 2, rnd);
+                else if (d.stationsVisited == 2) giveSet(level, stationX + dx, dz, 2, rnd);
             }
         } else if (levelEff == 2) {
             for (int k = 0; k < 2; k++) {
                 int side = (k == 0) ? -1 : 1;
                 int dz = side * (60 + rnd.nextInt(31));
                 int dx = rnd.nextInt(36) - 18;
-                furnishKhrushchyovka(level, d, stationX + dx, dz, 2, rnd);
+                furnishKhrushchyovka(level, d, stationX + dx, SRConfig.trainZ() + dz, 2, rnd);
                 if (d.stationsVisited == 6) giveSet(level, stationX + dx, dz, 3, rnd);
             }
         } else if (levelEff >= 3) {
@@ -92,7 +92,7 @@ public final class StructurePopulator {
                 int side = (k % 2 == 0) ? -1 : 1;
                 int dz = side * (100 + rnd.nextInt(41));
                 int dx = rnd.nextInt(60) - 30;
-                furnishKhrushchyovka(level, d, stationX + dx, dz, 3, rnd);
+                furnishKhrushchyovka(level, d, stationX + dx, SRConfig.trainZ() + dz, 3, rnd);
             }
         }
 
@@ -116,20 +116,23 @@ public final class StructurePopulator {
     // ------------------------------------------------------------------ geometry touch-ups
 
     private static void buildPlatform(ServerLevel level, int stationX) {
-        int y = SRConfig.plainY() + 2;
+        int y = SRConfig.plainY() + 2;   // platform deck, z stays relative to the rail axis
         for (int x = stationX - 6; x <= stationX + 6; x++) {
-            for (int z = -6; z <= 6; z++) {
-                if (Math.abs(z) <= 3) continue;
+            for (int dz = -6; dz <= 6; dz++) {
+                if (Math.abs(dz) <= 3) continue;
+                int z = SRConfig.trainZ() + dz;
                 BlockPos p = new BlockPos(x, y, z);
                 level.setBlock(p, Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
-        for (int z = -6; z <= 6; z++) {
-            if (Math.abs(z) <= 3) continue;
-            level.setBlock(new BlockPos(stationX - 6, y + 1, z), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (int dz = -6; dz <= 6; dz++) {
+            if (Math.abs(dz) <= 3) continue;
+            level.setBlock(new BlockPos(stationX - 6, y + 1, SRConfig.trainZ() + dz),
+                    Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        if (level.getBlockState(new BlockPos(stationX, y + 1, 5)).isAir()) {
-            level.setBlock(new BlockPos(stationX, y + 1, 5), Blocks.CAMPFIRE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (level.getBlockState(new BlockPos(stationX, y + 1, SRConfig.trainZ() + 5)).isAir()) {
+            level.setBlock(new BlockPos(stationX, y + 1, SRConfig.trainZ() + 5),
+                    Blocks.CAMPFIRE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -227,7 +230,7 @@ public final class StructurePopulator {
 
     /** Drops a full clothing set in a chest next to the given station hut. */
     private static void giveSet(ServerLevel level, int x, int z, int tier, RandomSource rnd) {
-        BlockPos pos = new BlockPos(x + 4, SRConfig.plainY() + 3, z + 3);
+        BlockPos pos = new BlockPos(x + 4, SRConfig.plainY() + 3, SRConfig.trainZ() + z + 3);
         fillChest(level, pos, LootTable.IZBA, rnd);
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof Container c) {
@@ -262,7 +265,7 @@ public final class StructurePopulator {
             boolean vandal = i < 1 + rnd.nextInt(2) && rnd.nextFloat() < vandalChance * 3;
             raider.configure(Math.max(1, levelTier), vandal);
             double ox = stationX + rnd.nextGaussian() * 10;
-            double oz = (rnd.nextBoolean() ? 1 : -1) * (14 + rnd.nextInt(20));
+            double oz = SRConfig.trainZ() + (rnd.nextBoolean() ? 1 : -1) * (14 + rnd.nextInt(20));
             raider.moveTo(ox, SRConfig.plainY() + 3, oz, rnd.nextFloat() * 360.0F, 0.0F);
             level.addFreshEntity(raider);
         }
@@ -282,28 +285,37 @@ public final class StructurePopulator {
 
     /** Re-stamps the track (embankment, rails, sleepers) over a corridor, used after a reset. */
     public static void restoreTrack(ServerLevel level, int x0, int x1) {
-        int sea = SRConfig.plainY();
+        int sea = SRConfig.plainY();     // plain surface: snow
         int r = SRConfig.railZ();
+        int zc = SRConfig.trainZ();
         for (int x = x0; x <= x1; x++) {
-            for (int z = -3; z <= 3; z++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                int z = zc + dz;
                 BlockPos base = new BlockPos(x, sea, z);
-                level.setBlock(base, Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
-                level.setBlock(base.above(), Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (level.getBlockState(base).isAir()) {
+                    level.setBlock(base, Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                // embankment: gravel ballast on Y 63-64, rails on Y 65
+                BlockPos ballast = new BlockPos(x, sea + 1, z);
+                level.setBlock(ballast, Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-            for (int z : new int[]{-r, r}) {
-                BlockPos p = new BlockPos(x, sea + 2, z);
-                level.setBlock(p, Blocks.RAIL.defaultBlockState(), Block.UPDATE_CLIENTS);
+            for (int dz : new int[]{-r, r}) {
+                level.setBlock(new BlockPos(x, sea + 2, zc + dz), Blocks.RAIL.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             if (Math.floorMod(x, 2) == 0) {
-                level.setBlock(new BlockPos(x, sea + 2, 0), Blocks.SPRUCE_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+                // sleeper row on the centre line (the rails sit at z = +-1)
+                BlockPos sleeper = new BlockPos(x, sea + 2, zc);
+                level.setBlock(sleeper, Blocks.SPRUCE_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
     }
 
     public static void clearCorridor(ServerLevel level, int x0, int x1) {
         int sea = SRConfig.plainY();
+        int zc = SRConfig.trainZ();
         for (int x = x0; x <= x1; x++) {
-            for (int z = -45; z <= 45; z++) {
+            for (int dz = -45; dz <= 45; dz++) {
+                int z = zc + dz;
                 for (int y = sea + 2; y <= sea + 8; y++) {
                     BlockPos p = new BlockPos(x, y, z);
                     if (!level.getBlockState(p).isAir()) {

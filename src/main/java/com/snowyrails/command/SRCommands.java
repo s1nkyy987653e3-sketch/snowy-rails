@@ -5,6 +5,7 @@ import com.snowyrails.data.RunData;
 import com.snowyrails.train.TrainManager;
 import com.snowyrails.worldgen.DepotBuilder;
 import com.snowyrails.worldgen.ResetManager;
+import com.snowyrails.worldgen.StructurePopulator;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -18,6 +19,26 @@ public final class SRCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("snowyrails")
                 .requires(src -> src.hasPermission(2))
+                .then(Commands.literal("start").executes(ctx -> {
+                    // works in ANY world type: stamps the track, builds the train if needed and
+                    // puts the player on the platform right behind it
+                    ServerLevel level = ctx.getSource().getLevel();
+                    RunData d = RunData.get(level);
+                    int x0 = SRConfig.trainStartX();
+                    StructurePopulator.restoreTrack(level, x0 - 24, x0 + SRConfig.trainLength() + 24);
+                    if (!d.trainPlacedInWorld) {
+                        ResetManager.placeFirstTrainIfNeeded(level);
+                    } else {
+                        com.snowyrails.train.TrainBuilder.buildTrain(level, d, x0);
+                        d.exactTrainX = x0 + 1;
+                        d.trainOrigin = new net.minecraft.core.BlockPos(x0 + 1, SRConfig.trainBaseY(), SRConfig.trainZ());
+                        d.setDirty();
+                    }
+                    var sp = ctx.getSource().getPlayerOrException();
+                    sp.teleportTo(x0 - 10 + 0.5D, SRConfig.trainBaseY() + 1.0D, SRConfig.trainZ() + 0.5D);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("snowyrails.msg.start_here"), false);
+                    return 1;
+                }))
                 .then(Commands.literal("status").executes(ctx -> {
                     RunData d = RunData.get(ctx.getSource().getLevel());
                     ctx.getSource().sendSuccess(() -> Component.literal(String.format(

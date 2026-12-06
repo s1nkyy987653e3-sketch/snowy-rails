@@ -98,5 +98,6 @@
   "snowyrails.msg.start": "Путевой лист в руках. Топка горит — дойди до кабины и открой тягу.",
   "snowyrails.msg.menu_hint": "Snowy Rails: при создании мира выбери тип «Snowy Rails» во вкладке «Дополнительно».",
   "snowyrails.title.start": "SNOWY RAILS",
-  "snowyrails.subtitle.start": "последний тёплый поезд"
+  "snowyrails.subtitle.start": "последний тёплый поезд",
+  "snowyrails.msg.start_here": "Путь уложен, состав готов. Заходи в кабину и открывай тягу."
 }

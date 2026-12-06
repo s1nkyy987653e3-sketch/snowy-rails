@@ -98,5 +98,6 @@
   "snowyrails.msg.start": "Waybill in hand. The boiler is lit - reach the cab and open the throttle.",
   "snowyrails.msg.menu_hint": "Snowy Rails: create a world and pick the 'Snowy Rails' world type in the More tab.",
   "snowyrails.title.start": "SNOWY RAILS",
-  "snowyrails.subtitle.start": "the last warm train"
+  "snowyrails.subtitle.start": "the last warm train",
+  "snowyrails.msg.start_here": "Track stamped, the train is ready. Walk in and open the throttle."
 }

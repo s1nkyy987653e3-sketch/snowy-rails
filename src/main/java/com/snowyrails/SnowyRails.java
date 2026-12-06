@@ -49,6 +49,7 @@ public class SnowyRails {
         com.snowyrails.worldgen.SRFeatures.CHUNK_GENERATORS.register(bus);
 
         bus.addListener(SnowyRails::commonSetup);
+        bus.addListener(SnowyRails::entityAttributes);
         // client only: a dedicated server must never load these classes
         net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
                 () -> () -> {
@@ -65,6 +66,17 @@ public class SnowyRails {
         MinecraftForge.EVENT_BUS.register(new com.snowyrails.event.CommonEvents());
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.RegisterCommandsEvent e) ->
                 com.snowyrails.command.SRCommands.register(e.getDispatcher()));
+    }
+
+    /**
+     * Attribute suppliers are a mod-bus event in 1.20.1: registering them here is what makes
+     * LivingEntity#createAttributes return something non-null.
+     */
+    private static void entityAttributes(final net.minecraftforge.event.entity.EntityAttributeCreationEvent event) {
+        event.put(com.snowyrails.registry.SREntities.YETI.get(), com.snowyrails.entity.YetiEntity.createAttributes().build());
+        event.put(com.snowyrails.registry.SREntities.RAIDER.get(), com.snowyrails.entity.RaiderEntity.createAttributes().build());
+        event.put(com.snowyrails.registry.SREntities.SURVIVOR.get(), com.snowyrails.entity.SurvivorEntity.createAttributes().build());
+        event.put(com.snowyrails.registry.SREntities.BLACK_CAT.get(), com.snowyrails.entity.BlackCatEntity.createAttributes().build());
     }
 
     private static void commonSetup(final FMLCommonSetupEvent event) {

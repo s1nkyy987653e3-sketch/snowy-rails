@@ -28,7 +28,7 @@ jobs:
           set -o pipefail
           mkdir -p run
           echo "eula=true" > run/eula.txt
-          printf 'level-type=flat\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\n' > run/server.properties
+          printf 'level-type=flat\ngenerator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:snow_block","height":1}],"biome":"minecraft:snowy_plains"}\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\ndifficulty=peaceful\n' > run/server.properties
           timeout 900 gradle runServer --no-daemon --stacktrace 2>&1 | tee server.log || true
           echo "---- exit handled (timeout means the server ran) ----"
 

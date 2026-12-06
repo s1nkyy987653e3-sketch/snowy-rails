@@ -8,6 +8,9 @@ import net.minecraftforge.registries.RegistryObject;
 public final class SRCreativeTabs {
     private SRCreativeTabs() {}
 
+    /** Forces class initialisation so every static registry entry exists before the RegisterEvent fires. */
+    public static void bootstrap() {}
+
     public static final RegistryObject<CreativeModeTab> MAIN = SRRegistry.TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.snowyrails.main"))
             .icon(() -> new ItemStack(SRItems.PISTOL.get()))

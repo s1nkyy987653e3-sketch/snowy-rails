@@ -7,6 +7,9 @@ import net.minecraftforge.registries.RegistryObject;
 public final class SRBlockEntities {
     private SRBlockEntities() {}
 
+    /** Forces class initialisation so every static registry entry exists before the RegisterEvent fires. */
+    public static void bootstrap() {}
+
     public static final RegistryObject<BlockEntityType<GaugePanelBlockEntity>> GAUGE_PANEL =
             SRRegistry.BLOCK_ENTITIES.register("gauge_panel", () -> BlockEntityType.Builder
                     .of(GaugePanelBlockEntity::new, SRBlocks.GAUGE_PANEL.get()).build(null));

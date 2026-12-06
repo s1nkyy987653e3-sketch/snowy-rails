@@ -9,6 +9,9 @@ import net.minecraftforge.registries.RegistryObject;
 public final class SREntities {
     private SREntities() {}
 
+    /** Forces class initialisation so every static registry entry exists before the RegisterEvent fires. */
+    public static void bootstrap() {}
+
     public static final RegistryObject<EntityType<TrainContraptionEntity>> TRAIN_CONTRAPTION =
             SRRegistry.ENTITIES.register("train_contraption", () -> EntityType.Builder
                     .<TrainContraptionEntity>of(TrainContraptionEntity::new, MobCategory.MISC)

@@ -7,6 +7,9 @@ import net.minecraftforge.registries.RegistryObject;
 public final class SRItems {
     private SRItems() {}
 
+    /** Forces class initialisation so every static registry entry exists before the RegisterEvent fires. */
+    public static void bootstrap() {}
+
     public static final RegistryObject<Item> PISTOL = SRRegistry.ITEMS.register("pistol", PistolItem::new);
     public static final RegistryObject<Item> RIFLE = SRRegistry.ITEMS.register("rifle", RifleItem::new);
     /** Stack size is a fixed 16: item properties are built before the config is loaded. */

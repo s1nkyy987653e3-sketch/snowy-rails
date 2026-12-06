@@ -10,6 +10,9 @@ import net.minecraftforge.registries.RegistryObject;
 public final class SRBlocks {
     private SRBlocks() {}
 
+    /** Forces class initialisation so every static registry entry exists before the RegisterEvent fires. */
+    public static void bootstrap() {}
+
     public static final RegistryObject<Block> STEEL_PLATE = SRRegistry.BLOCKS.register("steel_plate",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
                     .strength(6.0F, 12.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));

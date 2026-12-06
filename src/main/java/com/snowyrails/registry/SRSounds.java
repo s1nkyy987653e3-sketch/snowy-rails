@@ -8,6 +8,9 @@ import net.minecraftforge.registries.RegistryObject;
 public final class SRSounds {
     private SRSounds() {}
 
+    /** Forces class initialisation so every static registry entry exists before the RegisterEvent fires. */
+    public static void bootstrap() {}
+
     private static RegistryObject<SoundEvent> s(String id) {
         return SRRegistry.SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(SnowyRails.MOD_ID, id)));
     }

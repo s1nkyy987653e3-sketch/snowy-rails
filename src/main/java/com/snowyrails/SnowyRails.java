@@ -25,6 +25,18 @@ public class SnowyRails {
 
     public SnowyRails() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        // static blocks are lazy: DeferredRegister#register(bus) reads the map *when it fires*,
+        // so every owner class has to be initialised before the registry events run
+        SRBlocks.bootstrap();
+        SRItems.bootstrap();
+        SREntities.bootstrap();
+        SRBlockEntities.bootstrap();
+        SRSounds.bootstrap();
+        SRParticles.bootstrap();
+        SRCreativeTabs.bootstrap();
+        SREffects.bootstrap();
+        com.snowyrails.worldgen.SRFeatures.bootstrap();
+
         // every DeferredRegister lives in SRRegistry, the per-content classes only fill it
         SRRegistry.BLOCKS.register(bus);
         SRRegistry.ITEMS.register(bus);

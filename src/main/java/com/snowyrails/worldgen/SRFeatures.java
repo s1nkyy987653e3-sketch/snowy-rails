@@ -19,6 +19,9 @@ public final class SRFeatures {
 
     private SRFeatures() {}
 
+    /** Forces class initialisation so the generator codec is registered. */
+    public static void bootstrap() {}
+
     public static void init() {
         // touch the class so the deferred register is populated before the bus event fires
         SNOWY_PASSAGE.getId();

@@ -36,22 +36,31 @@ jobs:
         if: always()
         run: |
           set +e
-          {
-            echo "== smoke: markers"
-            grep -n -E "Done \(|For help, type|Loading [0-9]+ mods|snowyrails" server.log | tail -25
-            echo "== smoke: first exceptions"
-            grep -n -E "Exception|Caused by|ERROR|Failed to|Unable to" server.log | head -40
-          } > smoke.txt
-          cat smoke.txt | tail -60
-          # everything valuable goes into annotations (api.github.com only, artifacts are unreachable)
           python3 - <<'PY'
-          lines = open('smoke.txt', errors='replace').read().splitlines()
-          picked = [l for l in lines if l.strip()][:12]
-          for l in picked:
-              msg = l.replace('%', '%25')[:900]
-              print(f'::error::{msg}')
+          import re, os
+          txt = open('server.log', errors='replace').read()
+          lines = txt.splitlines()
           done = [l for l in lines if 'Done (' in l]
-          print(f'::error::SERVER_REACHED_DONE={bool(done)}')
+          errs = [l for l in lines if re.search(r'(ERROR|Exception|Caused by)', l)]
+          # collapse repeats: "Couldn't parse element loot_tables:..." appears once per file
+          uniq = []
+          for l in errs:
+              key = re.sub(r'\d+', '#', l.split('] ')[-1])[:160]
+              if key not in [u[0] for u in uniq]:
+                  uniq.append((key, l))
+          summary = ['Dedicated server smoke test', '',
+                     f'server reached "Done (": **{"YES" if done else "NO"}**',
+                     f'distinct error lines: {len(uniq)} of {len(errs)}']
+          if done:
+              summary.append('`' + done[0][-160:] + '`')
+          summary += ['', '```'] + [l[-280:] for _, l in uniq[:20]] + ['```']
+          body = '\n'.join(summary)
+          open('smoke.txt', 'w').write(body)
+          print(body[:4000])
+          for _, l in uniq[:18]:
+              msg = l[-900:].replace('%', '%25')
+              print(f'::error::{msg}')
+          print(f'::error::SMOKE_DONE={bool(done)} DISTINCT_ERRORS={len(uniq)}')
           PY
           gh issue comment 1 --repo "$GITHUB_REPOSITORY" --body-file smoke.txt || true
         env:

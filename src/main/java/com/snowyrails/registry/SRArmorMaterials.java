@@ -6,6 +6,9 @@ import net.minecraft.world.item.ArmorMaterial;
 public final class SRArmorMaterials {
     private SRArmorMaterials() {}
 
+    /** Forces class initialisation so every static registry entry exists before the RegisterEvent fires. */
+    public static void bootstrap() {}
+
     /** Boots, leggings, chest, helmet protection points. */
     public static ArmorMaterial make(String name, int durabilityFactor, int[] protection, int enchantment) {
         return new ClothArmorMaterial(name, durabilityFactor, protection, enchantment);

@@ -94,7 +94,7 @@ public class SnowyPassageGenerator extends ChunkGenerator {
                     chunk.setBlockState(cursor.set(wx, y, wz), STONE, false);
                 }
                 chunk.setBlockState(cursor.set(wx, sea, wz), SNOW_BLOCK, false);
-                if (hash2(wx / 5, wz / 5) % 7 == 0) {
+                if (hash2(wx / 5, wz / 5, seed) % 7 == 0) {
                     chunk.setBlockState(cursor.set(wx, sea + 1, wz), SNOW_LAYER, false);
                 }
 
@@ -123,7 +123,7 @@ public class SnowyPassageGenerator extends ChunkGenerator {
 
         // sparse frozen spruce, kept away from the track corridor
         if (Math.abs(baseZ - SRConfig.trainZ()) > 24 && Math.floorMod(baseX, 3) == 0) {
-            long hs = hash2(baseX, baseZ);
+            long hs = hash2(baseX, baseZ, seed);
             if (hs % 23 == 0) {
                 int tx = baseX + (int) Math.floorMod(hs >> 8, 16);
                 int tz = baseZ + (int) Math.floorMod(hs >> 16, 16);
@@ -147,8 +147,8 @@ public class SnowyPassageGenerator extends ChunkGenerator {
     }
 
     /** Deterministic integer hash (parallel safe, no RandomSource). */
-    static long hash2(int x, int z) {
-        long h = (long) x * 0x9E3779B97F4A7C15L ^ (long) z * 0xC2B2AE3D27D4EB4FL ^ seed;
+    static long hash2(int x, int z, long salt) {
+        long h = (long) x * 0x9E3779B97F4A7C15L ^ (long) z * 0xC2B2AE3D27D4EB4FL ^ salt;
         h ^= (h >>> 33);
         h *= 0xff51afd7ed558ccdL;
         h ^= (h >>> 33);

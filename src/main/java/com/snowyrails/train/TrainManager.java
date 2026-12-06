@@ -203,12 +203,10 @@ public final class TrainManager {
         for (BlockPos p : occupied) {
             clearBlock(level, p);
         }
-        TrainContraptionEntity sent = getEntity(level, d);
-        if (sent != null) {
-            for (ServerPlayer sp : level.players()) {
-                SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
-                        new TrainBlocksPacket(d.entityUUID, TrainSnapshotStore.get(d)));
-            }
+        TrainSnapshot shipped = TrainSnapshotStore.get(d);
+        for (ServerPlayer sp : level.players()) {
+            SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                    new TrainBlocksPacket(d.entityUUID, shipped));
         }
         d.setDirty();
         SnowyRails.LOG.debug("Train assembled at x={} blocks={}", originX, occupied.size());
@@ -279,7 +277,7 @@ public final class TrainManager {
             CompoundTag cell = d.savedTrainBlocks.getCompound(i);
             int lx = cell.getInt("x"), ly = cell.getInt("y"), lz = cell.getInt("z");
             BlockPos p = origin.offset(lx, ly, lz);
-            BlockState st = NbtUtils.readBlockState(level.registryAccess(), cell.getCompound("state"));
+            BlockState st = NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), cell.getCompound("state"));
             level.setBlock(p, st, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             if (cell.contains("be")) {
                 BlockEntity be = level.getBlockEntity(p);

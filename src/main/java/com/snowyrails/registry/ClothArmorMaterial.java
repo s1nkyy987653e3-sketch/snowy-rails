@@ -1,33 +1,29 @@
 package com.snowyrails.registry;
 
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.EnumMap;
-import java.util.List;
 
 /**
  * One clothing tier of the run (T1 ushanka + coat, T2 sheepskin + valenki, T3 polar suit).
  *
- * In 1.20.1 {@code ArmorMaterial} is abstract: it has no plain constructor, so a custom set
- * is a small subclass. No registry entry is needed - the material is handed straight to the
- * {@link ArmorItem}s.
+ * 1.20.1 {@code ArmorMaterial} is an interface with exactly these eight methods; the texture
+ * name is what {@code ArmorItem} turns into {@code textures/models/armor/<name>_layer_1.png}.
  */
-public final class ClothArmorMaterial extends ArmorMaterial {
+public final class ClothArmorMaterial implements ArmorMaterial {
     private final String name;
     private final int durabilityFactor;
-    private final EnumMap<ArmorItem.Type, Integer> defense;
+    private final int enchantment;
+    private final EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
 
     public ClothArmorMaterial(String name, int durabilityFactor, int[] protection, int enchantment) {
-        super(enchantment, SoundEvents.ARMOR_EQUIP_LEATHER,
-                () -> Ingredient.of(net.minecraft.world.item.Items.LEATHER),
-                List.of(new ArmorMaterial.Layer(new net.minecraft.resources.ResourceLocation("snowyrails", name))),
-                durabilityFactor, 0.0F);
         this.name = name;
         this.durabilityFactor = durabilityFactor;
-        this.defense = new EnumMap<>(ArmorItem.Type.class);
+        this.enchantment = enchantment;
         defense.put(ArmorItem.Type.BOOTS, protection[0]);
         defense.put(ArmorItem.Type.LEGGINGS, protection[1]);
         defense.put(ArmorItem.Type.CHESTPLATE, protection[2]);
@@ -50,8 +46,23 @@ public final class ClothArmorMaterial extends ArmorMaterial {
     }
 
     @Override
+    public int getEnchantmentValue() {
+        return enchantment;
+    }
+
+    @Override
+    public SoundEvent getEquipSound() {
+        return SoundEvents.ARMOR_EQUIP_LEATHER;
+    }
+
+    @Override
+    public Ingredient getRepairIngredient() {
+        return Ingredient.of(net.minecraft.world.item.Items.LEATHER);
+    }
+
+    @Override
     public String getName() {
-        return "snowyrails:" + name;
+        return name;
     }
 
     @Override

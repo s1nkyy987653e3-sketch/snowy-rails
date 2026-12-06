@@ -89,6 +89,33 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Inspect jar
+        run: |
+          jar=$(ls build/libs/*.jar | grep -v sources | head -1)
+          echo "jar: $jar"
+          classes=$(unzip -l "$jar" | grep -c '\.class$' || true)
+          assets=$(unzip -l "$jar" | grep -c 'assets/snowyrails/' || true)
+          meta=$(unzip -l "$jar" | grep -c 'META-INF/mods.toml' || true)
+          echo "classes: $classes assets: $assets mods.toml: $meta"
+          {
+            echo "Jar inspection for \`$(basename "$jar")\`"
+            echo ''
+            echo '```'
+            unzip -l "$jar" | head -5
+            echo "... $classes classes, $assets asset entries"
+            unzip -l "$jar" | grep -E 'mods.toml|pack.mcmeta|snowyrails/(SR|SnowyRails)' | head -10
+            echo '```'
+          } > jar-report.txt
+          if [ "$classes" -lt 100 ] || [ "$assets" -lt 100 ] || [ "$meta" -lt 1 ]; then
+            echo "::error::jar looks incomplete (classes=$classes assets=$assets mods.toml=$meta)"
+            exit 1
+          fi
+
+      - name: Post jar report
+        run: gh issue comment 1 --repo "$GITHUB_REPOSITORY" --body-file jar-report.txt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Upload jar artifact
         uses: actions/upload-artifact@v4
         with:

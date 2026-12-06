@@ -126,7 +126,7 @@ public final class CutsceneManager {
         d.cutscenePlaying = false;
         d.setDirty();
         if (id == ID_DEATH) {
-            server.getPlayerList().setKeepInventory(true);
+            server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(true, server);
             d.runLost = false;
             d.engineRunning = false;
             d.fuelTicks = 0;

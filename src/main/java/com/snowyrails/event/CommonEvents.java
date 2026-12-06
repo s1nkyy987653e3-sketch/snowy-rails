@@ -28,7 +28,7 @@ public class CommonEvents {
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
-            sp.serverLevel().getServer().getPlayerList().setKeepInventory(true);
+            sp.serverLevel().getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(true, sp.serverLevel().getServer());
         }
     }
 

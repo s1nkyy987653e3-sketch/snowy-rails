@@ -38,9 +38,10 @@ import java.util.concurrent.Executor;
  * deterministic integer hash - never a shared RandomSource.
  */
 public class SnowyPassageGenerator extends ChunkGenerator {
-    public static final Codec<SnowyPassageGenerator> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome)
-    ).apply(inst, SnowyPassageGenerator::new));
+    public static final com.mojang.serialization.MapCodec<SnowyPassageGenerator> CODEC =
+            RecordCodecBuilder.mapCodec(inst -> inst.group(
+                    Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome)
+            ).apply(inst, SnowyPassageGenerator::new));
 
     private static final BlockState SNOW_BLOCK = Blocks.SNOW_BLOCK.defaultBlockState();
     private static final BlockState SNOW_LAYER = Blocks.SNOW.defaultBlockState();
@@ -56,14 +57,16 @@ public class SnowyPassageGenerator extends ChunkGenerator {
     private final Holder<Biome> biome;
     private final HolderSet<Biome> biomes;
 
+    /** The vanilla 4-arg constructor: biome source, noise settings, spawn settings, noise router. */
     public SnowyPassageGenerator(Holder<Biome> biome) {
-        super(new SnowyPassageBiomeSource(biome), BiomeGenerationSettings.EMPTY, null, BiomeGenerationSettings.EMPTY);
+        // 1.20.1 shape: (BiomeSource, Holder<NoiseGeneratorSettings>)
+        super(new SnowyPassageBiomeSource(biome), com.snowyrails.worldgen.FlatNoiseSettings.create());
         this.biome = biome;
         this.biomes = HolderSet.direct(biome);
     }
 
     @Override
-    protected Codec<? extends ChunkGenerator> codec() {
+    protected com.mojang.serialization.MapCodec<? extends ChunkGenerator> codec() {
         return CODEC;
     }
 
@@ -187,10 +190,19 @@ public class SnowyPassageGenerator extends ChunkGenerator {
         // raiders are spawned by the run script, not by the vanilla spawner
     }
 
-    /** The flat plain starts at sea level - 63, exactly like the vanilla flat preset. */
     @Override
     public int getMinY() {
-        return getSeaLevel() - 63;
+        return 0;                       // the plain starts at the world bottom
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return SRConfig.plainY();       // 63
+    }
+
+    @Override
+    public int getGenDepth() {
+        return 384;                     // min_y 0, height 384
     }
 
     @Override

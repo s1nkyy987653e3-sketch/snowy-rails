@@ -31,9 +31,11 @@ public final class StructurePopulator {
     /** how many blocks one station may write per server tick */
     private static final int BUDGET = 4000;
 
+
     private StructurePopulator() {}
 
     public static void tick(ServerLevel level, RunData d) {
+        if (d.stationPlan.length == 0) return;
         if (level.getGameTime() % 20L != 0L) return;
         int px = (int) d.exactTrainX;
         for (int i = 0; i < StationSector.count(); i++) {

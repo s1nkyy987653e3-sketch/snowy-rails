@@ -5,7 +5,6 @@ import com.snowyrails.client.render.renderers.StaticBlockRenderers;
 import com.snowyrails.data.TrainSnapshotStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -56,20 +55,36 @@ public class TrainContraptionRenderer extends EntityRenderer<TrainContraptionEnt
 
         for (TrainSnapshot.Entry e : snap.entries) {
             if (e.isEmpty()) continue;
-            BlockState state = e.renderState;
+            BlockState state = lit(e.renderState);
             pose.pushPose();
             pose.translate(e.x, e.y, e.z);
-            if (state.getRenderShape() == RenderShape.MODEL) {
-                dispatcher.modelRenderer().renderModel(pose.last(),
-                        buffers.getBuffer(net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(state)),
-                        state, packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
-                        net.minecraftforge.client.model.data.ModelData.EMPTY, net.minecraft.client.renderer.RenderType.translucent());
-            } else if (e.interactive) {
+            if (e.interactive) {
+                // gauges, levers, engine, sofa, cargo, kitchen, bed keep their animated parts
                 StaticBlockRenderers.renderEntry(e, pose, buffers, packedLight, partialTick);
+            } else if (state.getRenderShape() == RenderShape.MODEL) {
+                dispatcher.renderSingleBlock(state, pose, buffers, packedLight,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        net.minecraftforge.client.model.data.ModelData.EMPTY,
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(state));
             }
             pose.popPose();
         }
 
         pose.popPose();
+    }
+
+    /** The moving train is always lit from inside: lamps are on, trapdoors are shut. */
+    private static BlockState lit(BlockState state) {
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)) {
+            state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, true);
+        }
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+            state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false);
+        }
+        if (state.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock
+                && state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN)) {
+            state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN, false);
+        }
+        return state;
     }
 }

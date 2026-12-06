@@ -196,10 +196,11 @@ public final class ColdSystem {
         STATES.remove(id);
     }
 
-    /** Heat sources (campfires, lanterns, stoves) count as warm up to 4 blocks. */
+    /** Heat sources (campfires, lanterns, stoves) count as warm up to {@code heatSourceRadius} blocks. */
     public static boolean nearHeatSource(Level level, AABB box) {
-        BlockPos min = BlockPos.containing(box.minX - 4, box.minY - 2, box.minZ - 4);
-        BlockPos max = BlockPos.containing(box.maxX + 4, box.maxY + 2, box.maxZ + 4);
+        int r = SRConfig.heatSourceRadius();
+        BlockPos min = BlockPos.containing(box.minX - r, box.minY - 2, box.minZ - r);
+        BlockPos max = BlockPos.containing(box.maxX + r, box.maxY + 2, box.maxZ + r);
         for (BlockPos p : BlockPos.betweenClosed(min, max)) {
             var st = level.getBlockState(p);
             if (st.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) || st.is(net.minecraft.world.level.block.Blocks.FIRE)

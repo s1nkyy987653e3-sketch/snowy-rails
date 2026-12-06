@@ -82,6 +82,9 @@ public final class SRConfig {
         public final ForgeConfigSpec.IntValue pistolCooldownTicks;
         public final ForgeConfigSpec.IntValue rifleCooldownTicks;
         public final ForgeConfigSpec.IntValue ammoStackSize;
+        public final ForgeConfigSpec.IntValue meleeWeaponDamage;
+        // ---- section: warm zones
+        public final ForgeConfigSpec.IntValue heatSourceRadius;
         // ---- section: yeti
         public final ForgeConfigSpec.DoubleValue yetiHealth;
         public final ForgeConfigSpec.DoubleValue yetiSlamDamage;
@@ -141,6 +144,10 @@ public final class SRConfig {
             cargoHitDamage = b.comment("HP removed per vandal hit on the cargo.").defineInRange("cargoHitDamage", 8, 0, 1000);
             b.pop();
 
+            b.comment("Warm zones: what counts as shelter near the track").push("warmth");
+            heatSourceRadius = b.comment("Distance in blocks at which a campfire, lantern or stove keeps you warm.").defineInRange("heatSourceRadius", 4, 1, 16);
+            b.pop();
+
             b.comment("Stations, gating, raiders, weapons").push("combat");
             stationsPerTier = b.comment("Stations of one level before the plan advances (4).").defineInRange("stationsPerTier", 4, 1, 32);
             raiderSpawnDistance = b.comment("Raiders spawn when the player gets this close to a station (60).").defineInRange("raiderSpawnDistance", 60, 8, 256);
@@ -148,6 +155,7 @@ public final class SRConfig {
             rifleDamage = b.defineInRange("rifleDamage", 12.0D, 0.0D, 100.0D);
             pistolCooldownTicks = b.comment("4 shots per second.").defineInRange("pistolCooldownTicks", 5, 1, 200);
             rifleCooldownTicks = b.comment("1 shot per second.").defineInRange("rifleCooldownTicks", 20, 1, 400);
+            meleeWeaponDamage = b.comment("Pipe wrench / axe melee damage against raiders.").defineInRange("meleeWeaponDamage", 5, 0, 100);
             ammoStackSize = b.defineInRange("ammoStackSize", 16, 1, 64);
             b.pop();
 
@@ -229,6 +237,8 @@ public final class SRConfig {
     public static int pistolCooldownTicks() { return i(SERVER.pistolCooldownTicks); }
     public static int rifleCooldownTicks() { return i(SERVER.rifleCooldownTicks); }
     public static int ammoStackSize() { return i(SERVER.ammoStackSize); }
+    public static int meleeWeaponDamage() { return i(SERVER.meleeWeaponDamage); }
+    public static int heatSourceRadius() { return i(SERVER.heatSourceRadius); }
     public static double yetiHealth() { return d(SERVER.yetiHealth); }
     public static double yetiSlamDamage() { return d(SERVER.yetiSlamDamage); }
     public static double yetiSlamRadius() { return d(SERVER.yetiSlamRadius); }

@@ -143,8 +143,8 @@ public class RaiderEntity extends Monster {
         RunData d = RunData.get(level());
         // walk to the nearest sabotage target: cargo (carriage 2) or the engine (carriage 1)
         double trainX = d.exactTrainX;
-        double targetX = trainX + 21.0D;            // AURORA corner
-        double engineX = trainX + 51.0D;            // engine block
+        double targetX = trainX + 21.0D;            // AURORA, carriage 2 (local x 20..21)
+        double engineX = trainX + 12.0D;            // engine block, carriage 1 (local x 12)
         boolean nearCargo = Math.abs(getX() - targetX) < Math.abs(getX() - engineX);
         double goalX = nearCargo ? targetX : engineX;
         this.getNavigation().moveTo(goalX, SRConfig.trainBaseY(), SRConfig.trainZ(), 1.1D);
@@ -173,8 +173,8 @@ public class RaiderEntity extends Monster {
 
     /** every 5 hits the hull loses a plate around the engine bay */
     private void tearPlating(ServerLevel level, RunData d) {
-        int x = (int) Math.floor(d.exactTrainX + 49 + random.nextInt(4));
-        int z = SRConfig.trainZ() + (random.nextBoolean() ? 1 : -1) * 2;
+        int x = (int) Math.floor(d.exactTrainX + 9 + random.nextInt(5));
+        int z = SRConfig.trainZ() + (random.nextBoolean() ? 1 : -1);
         for (int y = SRConfig.trainBaseY() + 1; y <= SRConfig.trainBaseY() + 2; y++) {
             net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(x, y, z);
             if (!level.getBlockState(p).isAir()) {

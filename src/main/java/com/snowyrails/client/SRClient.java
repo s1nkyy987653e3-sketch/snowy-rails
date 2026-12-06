@@ -11,7 +11,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import com.snowyrails.train.TrainContraptionRenderer;
 
 /** Client bootstrapping: renderers, overlays, camera. Registered from the mod bus. */
 public final class SRClient {
@@ -45,9 +47,11 @@ public final class SRClient {
 
     public static void registerOverlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) {
         event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
-                "cold_hud", ColdHud.INSTANCE);
+                "cold_hud", (gui, gfx, partialTick, width, height) ->
+                        ColdHud.INSTANCE.render(gfx, width, height, partialTick));
         event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
-                "frost_vignette", FrostOverlay.INSTANCE);
+                "frost_vignette", (gui, gfx, partialTick, width, height) ->
+                        FrostOverlay.INSTANCE.render(gfx, width, height, partialTick));
         event.registerAbove(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id(),
                 "subtitles", (gui, gfx, partialTick, width, height) ->
                         SubtitleHud.INSTANCE.render(gfx, width, height, partialTick));

@@ -78,7 +78,7 @@ public final class TrainBuilder {
         level.getEntitiesOfClass(com.snowyrails.entity.BlackCatEntity.class,
                 new net.minecraft.world.phys.AABB(x0 - 16, y - 8, z - 16, x0 + LEN + 16, y + 16, z + 16))
                 .forEach(net.minecraft.world.entity.Entity::discard);
-        com.snowyrails.entity.BlackCatEntity.create(level, x0 + 41.5D, y + 1.0D, z + 0.5D);
+        com.snowyrails.entity.BlackCatEntity.create(level, x0 + 40.5D, y + 1.0D, z + 0.5D);
     }
 
     public static int carStart(int car) {
@@ -225,7 +225,7 @@ public final class TrainBuilder {
 
     /** The sofa spot in world coordinates (used by the cat and by disassembly). */
     public static double sofaX(RunData d) {
-        return d.exactTrainX + 41.5D;
+        return d.exactTrainX + 40.5D;
     }
 
     public static Block get(String id) {

@@ -32,7 +32,7 @@ import java.util.List;
  * Eyes: yellow, always glowing a little (the renderer drives the emissive layer).
  */
 public class BlackCatEntity extends Mob {
-    public static final double SOFA_LOCAL_X = 44.5D;
+    public static final double SOFA_LOCAL_X = 40.5D;   // sofa spans local x 39..42
     private static final EntityDataAccessor<Boolean> DATA_SITTING =
             SynchedEntityData.defineId(BlackCatEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SLEEPING =

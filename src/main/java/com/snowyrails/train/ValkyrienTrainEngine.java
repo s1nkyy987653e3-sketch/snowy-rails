@@ -55,9 +55,9 @@ public final class ValkyrienTrainEngine {
                 if (!m.getName().equals("assembleToShipFull")) continue;
                 Class<?>[] p = m.getParameterTypes();
                 if (p.length == 4 && p[3] == double.class) {
-                    BlockPos a = new BlockPos((int) Math.round(d.exactTrainX), SRConfig.trainBaseY(), SRConfig.trainZ() - 2);
+                    BlockPos a = new BlockPos((int) Math.round(d.exactTrainX), SRConfig.trainBaseY(), SRConfig.trainZ() - 1);
                     BlockPos b = new BlockPos((int) Math.round(d.exactTrainX) + SRConfig.trainLength(),
-                            SRConfig.trainBaseY() + 4, SRConfig.trainZ() + 2);
+                            SRConfig.trainBaseY() + 4, SRConfig.trainZ() + 1);
                     m.invoke(null, level, a, b, 1.0D);
                     d.trainAssembled = true;
                     d.setDirty();

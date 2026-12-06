@@ -123,7 +123,9 @@ public final class SRClient {
                 int panel = com.snowyrails.train.TrainPanelPicker.pick(mc, ent);
                 if (panel >= 0) {
                     float value = panel == com.snowyrails.train.TrainInteraction.PANEL_THROTTLE
-                            ? throttleValue(mc.player) : 0.0F;
+                            ? throttleValue(mc.player)
+                            : panel == com.snowyrails.train.TrainInteraction.PANEL_BRAKE
+                              ? throttleValue(mc.player) : 0.0F;
                     com.snowyrails.network.SRNetwork.CHANNEL.sendToServer(
                             new com.snowyrails.network.TrainInteractPacket(panel, value));
                     event.setCanceled(true);
@@ -132,6 +134,7 @@ public final class SRClient {
         }
 
         private static float throttleValue(net.minecraft.client.player.LocalPlayer p) {
+            // right click = up one notch, sneak + right click = down one notch
             return p.isShiftKeyDown() ? -1.0F : 1.0F;
         }
 

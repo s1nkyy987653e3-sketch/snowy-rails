@@ -242,8 +242,8 @@ public class RunData extends SavedData {
 
     public double trainAabbMinX() { return exactTrainX - 0.35D; }
     public double trainAabbMaxX() { return exactTrainX + SRConfig.trainLength() + 0.35D; }
-    public double trainAabbMinZ() { return SRConfig.trainZ() - 1.9D; }
-    public double trainAabbMaxZ() { return SRConfig.trainZ() + 1.9D; }
+    public double trainAabbMinZ() { return SRConfig.trainZ() - 1.4D; }
+    public double trainAabbMaxZ() { return SRConfig.trainZ() + 1.4D; }
     public double trainAabbMinY() { return SRConfig.trainBaseY() - 0.2D; }
     public double trainAabbMaxY() { return SRConfig.trainBaseY() + 5.2D; }
 

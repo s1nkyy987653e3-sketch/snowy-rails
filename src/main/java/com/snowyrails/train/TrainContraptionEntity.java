@@ -218,6 +218,11 @@ public class TrainContraptionEntity extends Entity {
     }
 
     @Override
+    /**
+     * The whole 58 block carriage is one pickable hitbox: entity picking uses
+     * {@code getBoundingBox().inflate(getPickRadius())} and our bounding box is already the
+     * full train, so a right click anywhere on the hull reaches the entity.
+     */
     public boolean isPickable() {
         return false;
     }
@@ -252,7 +257,17 @@ public class TrainContraptionEntity extends Entity {
     /** Flat floor collision - cheap, and it makes standing on a moving train work. */
     @Override
     public AABB getBoundingBoxForCulling() {
-        return new AABB(getX() - 1, getY(), getZ() - 3, getX() + getLength() + 1, getY() + 6, getZ() + 3);
+        return trainBox();
+    }
+
+    private AABB trainBox() {
+        double x = getRenderX(1.0F);
+        return new AABB(x - 0.5D, getY(), getZ() - 1.6D, x + getLength() + 0.5D, getY() + 5.0D, getZ() + 1.6D);
+    }
+
+    @Override
+    public AABB getBoundingBox() {
+        return trainBox();
     }
 
     @Override

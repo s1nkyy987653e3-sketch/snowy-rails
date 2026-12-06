@@ -47,7 +47,12 @@ public final class EngineController {
     /** Entry point for both the real lever block and the virtual panel of the moving train. */
     public static void setThrottle(net.minecraft.world.level.Level level, float value) {
         RunData d = RunData.get(level);
-        d.throttle = clamp01(value);
+        // the panel sends +1 / -1 notches, the block sends an absolute 0..1 value
+        if (value == 1.0F || value == -1.0F) {
+            d.throttle = clamp01(d.throttle + value * 0.2F);
+        } else {
+            d.throttle = clamp01(value);
+        }
         if (d.throttle > 0.02F && !d.trainAssembled && level instanceof ServerLevel sl) {
             // opening the throttle is what turns the parked train into the contraption
             if (!ValkyrienTrainEngine.available() || !ValkyrienTrainEngine.assemble(sl, d)) {
@@ -59,7 +64,11 @@ public final class EngineController {
 
     public static void setBrake(net.minecraft.world.level.Level level, float value) {
         RunData d = RunData.get(level);
-        d.brake = clamp01(value);
+        if (value == 1.0F || value == -1.0F) {
+            d.brake = clamp01(d.brake + value * 0.25F);
+        } else {
+            d.brake = clamp01(value);
+        }
         d.setDirty();
     }
 

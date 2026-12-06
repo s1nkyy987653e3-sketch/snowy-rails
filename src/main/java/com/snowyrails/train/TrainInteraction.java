@@ -28,13 +28,14 @@ public final class TrainInteraction {
     /** Local boxes of the interactive blocks; also used by the client raytrace. */
     public static AABB panelBox(int panel) {
         return switch (panel) {
-            case PANEL_THROTTLE -> new AABB(3.0, 1.0, -1.0, 4.0, 2.0, 1.0);
-            case PANEL_BRAKE -> new AABB(5.0, 1.0, -1.0, 6.0, 2.0, 1.0);
-            case PANEL_ENGINE -> new AABB(10.0, 1.0, -1.0, 12.0, 3.0, 2.0);
-            case PANEL_SOFA -> new AABB(40.0, 1.0, -1.0, 44.0, 2.0, 1.0);
-            case PANEL_CARGO -> new AABB(20.0, 1.0, -2.0, 22.0, 3.0, 0.0);
-            case PANEL_BED -> new AABB(48.0, 1.0, -1.0, 52.0, 2.0, 1.0);
-            case PANEL_KITCHEN -> new AABB(45.0, 1.0, -1.0, 47.0, 2.0, 1.0);
+            // boxes are relative to the train origin, the hull is 3 blocks wide (z -1..+1)
+            case PANEL_THROTTLE -> new AABB(3.8, 1.0, -1.0, 4.3, 1.9, -0.5);
+            case PANEL_BRAKE -> new AABB(5.8, 1.0, -1.0, 6.3, 1.9, -0.5);
+            case PANEL_ENGINE -> new AABB(11.8, 1.0, -1.0, 12.3, 2.4, -0.5);
+            case PANEL_SOFA -> new AABB(39.0, 1.0, 0.5, 42.0, 1.6, 1.0);
+            case PANEL_CARGO -> new AABB(19.8, 1.0, -1.1, 21.2, 3.0, -0.4);
+            case PANEL_BED -> new AABB(47.0, 1.0, -1.0, 51.0, 1.6, -0.5);
+            case PANEL_KITCHEN -> new AABB(30.8, 1.0, 0.5, 32.2, 1.9, 1.0);
             default -> new AABB(0, 0, 0, 0, 0, 0);
         };
     }
@@ -45,14 +46,21 @@ public final class TrainInteraction {
         if (!d.trainAssembled) return;
         if (!d.isInsideTrain(player.getX(), player.getY(), player.getZ())) return;
 
-        // re-check the hit on the server with the same local boxes
+        // re-check the hit on the server with the same local boxes: the player's reach
+        // (4 blocks) has to intersect the panel, the eye alone may be a bit off
+        AABB box = panelBox(panel).move(d.exactTrainX, SRConfig.trainBaseY(), SRConfig.trainZ()).inflate(0.6D);
         Vec3 eye = player.getEyePosition();
-        AABB box = panelBox(panel).move(d.exactTrainX, SRConfig.trainBaseY(), SRConfig.trainZ());
-        if (!box.inflate(1.2D).contains(eye)) return;
+        Vec3 end = eye.add(player.getViewVector(1.0F).scale(4.0D));
+        if (box.clip(eye, end).isEmpty()) return;
 
         switch (panel) {
             case PANEL_THROTTLE -> EngineController.setThrottle(player, value);
             case PANEL_BRAKE -> EngineController.setBrake(player, value);
+            case PANEL_KITCHEN -> {
+                // the galley is flavour: it only reminds the player the kettle is warm
+                level.playSound(null, player.blockPosition(), com.snowyrails.registry.SRSounds.CARGO_PULSE.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.35F, 1.6F);
+            }
             case PANEL_ENGINE -> {
                 if (value < -0.5F) EngineController.action(player, com.snowyrails.network.EngineActionPacket.FUEL);
                 else EngineController.restartFromPanel(level, d);

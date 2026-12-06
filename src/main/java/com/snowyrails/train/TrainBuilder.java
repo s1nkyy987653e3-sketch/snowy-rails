@@ -43,7 +43,7 @@ public final class TrainBuilder {
         // clear the volume first (the plain has trees/snow there, the floor stays at y)
         for (int lx = -2; lx < LEN + 2; lx++) {
             for (int ly = 1; ly < 7; ly++) {
-                for (int lz = -3; lz <= 3; lz++) {
+                for (int lz = -2; lz <= 2; lz++) {
                     level.setBlock(new BlockPos(x0 + lx, y + ly, z + lz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
@@ -54,24 +54,21 @@ public final class TrainBuilder {
             int end = carEnd(car);
             buildCarriage(level, x0, y, z, start, end, car);
         }
-        // couplers: a ribbed bellows pipe the player can walk through
+        // couplers: a ribbed bellows the player can walk through
         for (int coupler : new int[]{14, 28, 44}) {
-            for (int zz = -2; zz <= 2; zz++) {
-                for (int ly = 0; ly <= 4; ly++) {
-                    if (Math.abs(zz) <= 1 && ly >= 1 && ly <= 3) {
-                        set(level, x0, y, z, coupler, ly, zz, Blocks.AIR.defaultBlockState());
-                    } else if (ly == 0) {
-                        set(level, x0, y, z, coupler, ly, zz, SRBlocks.TRAIN_FLOOR.get().defaultBlockState());
-                    } else {
-                        set(level, x0, y, z, coupler, ly, zz, SRBlocks.STEEL_PLATE.get().defaultBlockState());
-                    }
+            set(level, x0, y, z, coupler, 0, 0, SRBlocks.TRAIN_FLOOR.get().defaultBlockState());
+            for (int zz = -1; zz <= 1; zz++) {
+                set(level, x0, y, z, coupler, 0, zz, SRBlocks.TRAIN_FLOOR.get().defaultBlockState());
+                set(level, x0, y, z, coupler, 4, zz, SRBlocks.TRAIN_ROOF.get().defaultBlockState());
+                if (Math.abs(zz) == 1) {
+                    set(level, x0, y, z, coupler, 1, zz, SRBlocks.STEEL_PLATE.get().defaultBlockState());
+                    set(level, x0, y, z, coupler, 3, zz, SRBlocks.STEEL_PLATE.get().defaultBlockState());
                 }
             }
-            // lamp over the coupler so the corridor never goes fully dark
             set(level, x0, y, z, coupler, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
         // locomotive nose
-        for (int zz = -2; zz <= 2; zz++) {
+        for (int zz = -1; zz <= 1; zz++) {
             for (int yy = 0; yy <= 3; yy++) {
                 set(level, x0, y, z, 0, yy, zz, SRBlocks.SNOW_CUT_STEEL.get().defaultBlockState());
             }
@@ -109,9 +106,9 @@ public final class TrainBuilder {
         BlockState glass = SRBlocks.FROSTED_GLASS.get().defaultBlockState();
 
         for (int lx = s; lx <= e; lx++) {
-            for (int lz = -2; lz <= 2; lz++) {
+            for (int lz = -1; lz <= 1; lz++) {
                 set(level, x0, y, z, lx, 0, lz, floor);
-                boolean side = Math.abs(lz) == 2;
+                boolean side = Math.abs(lz) == 1;
                 // the couplers are open on the z sides so the train is one long corridor
                 if (side && lx != s && lx != e) {
                     for (int ly = 1; ly <= 3; ly++) {
@@ -134,7 +131,7 @@ public final class TrainBuilder {
             case 0 -> {
                 // cab: gauges on the wall at x+2, levers at x+4 / x+6, coal scuttle.
                 // control row at local z = -1, the walkway runs between z = 1 and the wall
-                set(level, x0, y, z, 2, 2, -2, SRBlocks.GAUGE_PANEL.get().defaultBlockState()
+                set(level, x0, y, z, 2, 2, -1, SRBlocks.GAUGE_PANEL.get().defaultBlockState()
                         .setValue(com.snowyrails.block.GaugePanelBlock.FACING, Direction.SOUTH));
                 set(level, x0, y, z, 4, 1, -1, SRBlocks.LEVERS.get().defaultBlockState()
                         .setValue(com.snowyrails.block.LeversBlock.KIND, com.snowyrails.block.LeversBlock.Kind.THROTTLE)
@@ -144,12 +141,12 @@ public final class TrainBuilder {
                         .setValue(com.snowyrails.block.LeversBlock.FACING, Direction.SOUTH));
                 set(level, x0, y, z, 9, 1, -1, SRBlocks.KITCHEN.get().defaultBlockState());
                 // the engine sits behind a doorway in the cab's forward bulkhead
-                set(level, x0, y, z, 12, 1, 2, SRBlocks.ENGINE_BLOCK.get().defaultBlockState());
-                set(level, x0, y, z, 12, 2, 2, SRBlocks.STEEL_PLATE.get().defaultBlockState());
-                set(level, x0, y, z, 13, 1, 2, Blocks.AIR.defaultBlockState());
-                set(level, x0, y, z, 13, 2, 2, Blocks.AIR.defaultBlockState());
+                set(level, x0, y, z, 12, 1, -1, SRBlocks.ENGINE_BLOCK.get().defaultBlockState());
+                set(level, x0, y, z, 12, 2, -1, SRBlocks.STEEL_PLATE.get().defaultBlockState());
+                set(level, x0, y, z, 13, 1, -1, Blocks.AIR.defaultBlockState());
+                set(level, x0, y, z, 13, 2, -1, Blocks.AIR.defaultBlockState());
                 // a coal bucket next to the engine door
-                set(level, x0, y, z, 12, 1, 1, Blocks.BARREL.defaultBlockState());
+                set(level, x0, y, z, 12, 1, 0, Blocks.BARREL.defaultBlockState());
             }
             case 1 -> {
                 // crates + chests
@@ -178,13 +175,13 @@ public final class TrainBuilder {
                     }
                 }
                 // snow chains on the wall
-                set(level, x0, y, z, 17, 3, 2, Blocks.CHAIN.defaultBlockState());
+                set(level, x0, y, z, 17, 3, -1, Blocks.CHAIN.defaultBlockState());
             }
             case 2 -> {
                 // galley
                 set(level, x0, y, z, 31, 1, 1, SRBlocks.KITCHEN.get().defaultBlockState());
                 set(level, x0, y, z, 32, 1, 1, Blocks.CRAFTING_TABLE.defaultBlockState());
-                set(level, x0, y, z, 30, 1, -1, Blocks.BARREL.defaultBlockState());
+                set(level, x0, y, z, 30, 1, 0, Blocks.BARREL.defaultBlockState());
                 // sofa (red velour) at 39..42 along z=1, the cat sleeps at 41
                 for (int lx = 39; lx <= 42; lx++) {
                     set(level, x0, y, z, lx, 1, 1, SRBlocks.SOFA.get().defaultBlockState());
@@ -192,28 +189,27 @@ public final class TrainBuilder {
                 // the warm lamp over the sofa, the samovar on the shelf
                 set(level, x0, y, z, 40, 3, 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
                 // poster: a bookshelf, the "dal'she tol'ko horoshee" wall
-                set(level, x0, y, z, 35, 2, 2, Blocks.BOOKSHELF.defaultBlockState());
-                set(level, x0, y, z, 36, 2, 2, Blocks.BOOKSHELF.defaultBlockState());
+                set(level, x0, y, z, 35, 2, -1, Blocks.BOOKSHELF.defaultBlockState());
+                set(level, x0, y, z, 36, 2, -1, Blocks.BOOKSHELF.defaultBlockState());
                 // window curtains (red)
-                set(level, x0, y, z, 34, 3, 2, Blocks.RED_WOOL.defaultBlockState());
-                set(level, x0, y, z, 37, 3, 2, Blocks.RED_WOOL.defaultBlockState());
+                set(level, x0, y, z, 34, 3, -1, Blocks.RED_WOOL.defaultBlockState());
+                set(level, x0, y, z, 37, 3, -1, Blocks.RED_WOOL.defaultBlockState());
             }
             default -> {
-                // two beds facing each other
+                // two beds sleeping head to tail along the far wall
                 placeBed(level, x0, y, z, 47, -1);
-                placeBed(level, x0, y, z, 50, 1);
-                set(level, x0, y, z, 53, 1, 2, Blocks.BARREL.defaultBlockState());
-                set(level, x0, y, z, 54, 2, -2, Blocks.BOOKSHELF.defaultBlockState());
-                set(level, x0, y, z, 56, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+                placeBed(level, x0, y, z, 50, -1);
+                set(level, x0, y, z, 53, 1, 0, Blocks.BARREL.defaultBlockState());
+                set(level, x0, y, z, 54, 2, -1, Blocks.BOOKSHELF.defaultBlockState());
+                set(level, x0, y, z, 56, 3, 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
             }
         }
     }
 
     private static void placeBed(ServerLevel level, int x0, int y, int z, int lx, int lz) {
-        // headboard block + the custom bed block next to it
+        // headboard block + the mattress next to it (beds sit along the walkway, z -1 / +1)
         set(level, x0, y, z, lx, 1, lz, SRBlocks.BED_BLOCK.get().defaultBlockState());
         set(level, x0, y, z, lx + 1, 1, lz, Blocks.WHITE_WOOL.defaultBlockState());
-        set(level, x0, y, z, lx, 1, lz - Integer.signum(lz), Blocks.SPRUCE_TRAPDOOR.defaultBlockState());
     }
 
     private static boolean isDoorBlock(int lx, int car) {

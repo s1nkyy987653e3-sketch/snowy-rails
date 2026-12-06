@@ -3,7 +3,6 @@ package com.snowyrails.train;
 import com.snowyrails.data.RunData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -19,9 +18,11 @@ public final class EmergencyLight {
         if (d.trainAssembled) return;                 // the contraption renderer forces LIT
         boolean on = d.engineRunning && d.fuelTicks > 0 && d.wearPercent < 100.0F;
         int x0 = (int) Math.round(d.exactTrainX);
+        int baseY = com.snowyrails.config.SRConfig.trainBaseY();
+        int zc = com.snowyrails.config.SRConfig.trainZ();
         for (int x = x0; x <= x0 + com.snowyrails.config.SRConfig.trainLength(); x++) {
-            for (int y = com.snowyrails.config.SRConfig.trainBaseY(); y <= com.snowyrails.config.SRConfig.trainBaseY() + 4; y++) {
-                for (int z = com.snowyrails.config.SRConfig.trainZ() - 2; z <= com.snowyrails.config.SRConfig.trainZ() + 2; z++) {
+            for (int y = baseY; y <= baseY + 4; y++) {
+                for (int z = zc - 1; z <= zc + 1; z++) {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState st = level.getBlockState(p);
                     if (st.getBlock() instanceof LanternBlock && st.hasProperty(BlockStateProperties.HANGING)) {
@@ -33,10 +34,10 @@ public final class EmergencyLight {
                 }
             }
         }
-        // the gauges lose their backlight too
+        // the gauge backlight is a block-entity property, so it is pushed to the clients too
         for (int x = x0; x <= x0 + com.snowyrails.config.SRConfig.trainLength(); x++) {
-            for (int y = com.snowyrails.config.SRConfig.trainBaseY(); y <= com.snowyrails.config.SRConfig.trainBaseY() + 3; y++) {
-                for (int z = com.snowyrails.config.SRConfig.trainZ() - 2; z <= com.snowyrails.config.SRConfig.trainZ() + 2; z++) {
+            for (int y = baseY; y <= baseY + 3; y++) {
+                for (int z = zc - 1; z <= zc + 1; z++) {
                     BlockPos p = new BlockPos(x, y, z);
                     if (level.getBlockState(p).is(com.snowyrails.registry.SRBlocks.GAUGE_PANEL.get())) {
                         level.sendBlockUpdated(p, level.getBlockState(p), level.getBlockState(p), 3);
@@ -54,7 +55,9 @@ public final class EmergencyLight {
         d.engineRunning = was;
     }
 
-    public static boolean emergencyLightOn(ServerLevel level, BlockPos p) {
-        return level.getBlockState(p).is(Blocks.LANTERN);
+    public static boolean emergencyLightOn(net.minecraft.world.level.Level level, BlockPos p) {
+        var st = level.getBlockState(p);
+        return st.getBlock() instanceof LanternBlock && st.hasProperty(BlockStateProperties.LIT)
+                && st.getValue(BlockStateProperties.LIT);
     }
 }

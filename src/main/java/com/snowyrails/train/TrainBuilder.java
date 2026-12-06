@@ -42,8 +42,8 @@ public final class TrainBuilder {
 
         // clear the volume first (the plain has trees/snow there, the floor stays at y)
         for (int lx = -2; lx < LEN + 2; lx++) {
-            for (int ly = 1; ly < 7; ly++) {
-                for (int lz = -2; lz <= 2; lz++) {
+            for (int ly = 1; ly < 6; ly++) {
+                for (int lz = -1; lz <= 1; lz++) {
                     level.setBlock(new BlockPos(x0 + lx, y + ly, z + lz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }

@@ -140,7 +140,7 @@ public final class TrainManager {
 
         for (int lx = 0; lx < SRConfig.trainLength(); lx++) {
             for (int ly = 0; ly < 5; ly++) {
-                for (int lz = -2; lz <= 2; lz++) {
+                for (int lz = -1; lz <= 1; lz++) {     // hull is 3 wide: z -1..+1
                     BlockPos p = origin.offset(lx, ly, lz);
                     LevelChunk chunk = level.getChunk(p.getX() >> 4, p.getZ() >> 4);
                     BlockState st = chunk.getBlockState(p);
@@ -203,9 +203,13 @@ public final class TrainManager {
         for (BlockPos p : occupied) {
             clearBlock(level, p);
         }
-        level.getServer().getPlayerList().getPlayers().forEach(p ->
-                SRNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> getEntity(level, d)),
-                        new TrainBlocksPacket(d.entityUUID, TrainSnapshotStore.get(d))));
+        TrainContraptionEntity sent = getEntity(level, d);
+        if (sent != null) {
+            for (ServerPlayer sp : level.players()) {
+                SRNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                        new TrainBlocksPacket(d.entityUUID, TrainSnapshotStore.get(d)));
+            }
+        }
         d.setDirty();
         SnowyRails.LOG.debug("Train assembled at x={} blocks={}", originX, occupied.size());
         return true;
